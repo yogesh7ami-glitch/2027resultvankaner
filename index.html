@@ -81,15 +81,18 @@
     th, td { font-size: 14px !important; padding: 5px !important; }
         }
 
-        /* મોબાઈલ રિસ્પોન્સિવ સુધારા */
+       /* મોબાઈલ રિસ્પોન્સિવ સુધારા */
         @media (max-width: 768px) {
             body { padding: 5px; }
-            .container { padding: 12px; border-radius: 8px; }
+            .container { padding: 10px; border-radius: 8px; }
             .std-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
             .info-grid { grid-template-columns: 1fr !important; }
             input[type="text"], input[type="password"], input[type="date"], textarea, select { font-size: 14px; padding: 8px; }
-            #entryArea, #h-table { overflow-x: auto; display: block; white-space: nowrap; }
-            .sub-btn { padding: 8px 12px; font-size: 14px; margin: 2px; }
+            input[type="number"] { width: 62px !important; height: 34px; font-size: 14px; }
+            th, td { font-size: 13px; padding: 5px 4px; }
+            #entryArea, #h-table { overflow-x: auto; display: block; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+            .sub-btn, .btn-excel, .btn-print-entry { padding: 7px 10px; font-size: 13px; margin: 2px; }
+            #activeStdBadge { font-size: 14px !important; padding: 6px 12px !important; width: 100%; text-align: center; }
         }
     </style>
 </head>
@@ -211,18 +214,18 @@
 
     <!-- પેજ ૨: ઓટો-સેવ માર્ક એન્ટ્રી પેજ -->
     <div id="p2" class="page">
-        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
             <button class="sub-btn" onclick="showPage('1_5')">⬅ ધોરણ પસંદગી પર જાઓ</button>
             <div id="activeStdBadge" style="background: #1e3799; color: white; padding: 8px 18px; border-radius: 8px; font-weight: bold; font-size: 18px;">
                 ધોરણ: -
             </div>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
                 <button class="btn-print-entry" onclick="printEntrySheet()">🖨️ Generate PDF / Print</button>
                 <button class="btn-excel" style="margin:0;" onclick="document.getElementById('excelImportInput').click()">📥 Import from Excel</button>
                 <input type="file" id="excelImportInput" style="display:none" accept=".xlsx, .xls" onchange="importFromExcel(event)">
             </div>
         </div>
-        <div id="subButtons" class="no-print" style="text-align:center; margin: 10px 0;"></div>
+<div id="subButtons" class="no-print" style="text-align:center; margin: 10px 0;"></div>
         <div id="entryArea"></div>
         <button class="btn no-print" onclick="goToDownload()" style="background:#27ae60; margin-top: 20px;">રિઝલ્ટ જનરેટ કરો ➔</button>
     </div>
