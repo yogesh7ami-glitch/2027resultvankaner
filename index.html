@@ -22,15 +22,16 @@
         .active { display: block; }
         
         input, textarea, select { width: 100%; padding: 10px; margin: 8px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; }
-        input[type="number"] { width: 85px !important; height: 40px; text-align: center; font-weight: bold; font-size: 18px; border: 2px solid #3498db; }
+        input[type="number"] { width: 80px !important; height: 38px; text-align: center; font-weight: bold; font-size: 17px; border: 2px solid #3498db; }
 
         .btn { background: linear-gradient(135deg, #1e3799, #0c2461); color: white; padding: 12px; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
-        .btn-red { background: #eb2f06; width: auto; padding: 8px 15px; font-size: 13px; float: right; color: white; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-red { background: #eb2f06; width: auto; padding: 8px 15px; font-size: 13px; color: white; border: none; border-radius: 6px; cursor: pointer; }
         .btn-green { background: #27ae60; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 5px; }
         .btn-excel { background: #1d6f42; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin: 5px; }
+        .btn-print-entry { background: #8e44ad; color: white; padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
         
         .btn-backup { background: #6c5ce7; color: white; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-right: 5px; border:none; }
-        .btn-restore { background: #fd9644; color: white; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; border:none; }
+        .btn-restore { background: #fd9644; color: white; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-right: 5px; border:none; }
 
         .sub-btn { background: #f1f2f6; color: #2f3542; padding: 10px 18px; margin: 4px; border: 2px solid #ced6e0; border-radius: 8px; cursor: pointer; font-weight: 600; }
         .sub-btn:hover { background: #1e3799; color: white; }
@@ -59,16 +60,26 @@
         .section-header { background: #1e3799; color: white; padding: 6px; font-weight: bold; text-align: center; border-radius: 5px; font-size: 19px; margin-bottom: 5px; }
         
         table { width: 100%; border-collapse: collapse; border: 2px solid #1e3799; }
-        th { background: #e8f1f9; color: #0c2461; padding: 8px; border: 1px solid #1e3799; font-weight: 700; font-size: 19px; }
-        td { padding: 7px; border: 1px solid #1e3799; text-align: center; font-size: 19px; }
+        th { background: #e8f1f9; color: #0c2461; padding: 8px; border: 1px solid #1e3799; font-weight: 700; font-size: 18px; }
+        td { padding: 7px; border: 1px solid #1e3799; text-align: center; font-size: 18px; }
         tr:nth-child(even) { background-color: #fcfdfe; }
 
         .grand-total-row { background: #fff4e6 !important; font-weight: 800; font-size: 19px; color: #d35400; }
         .summary-row { background: #ebfbee !important; font-weight: 700; }
+        .live-tot-cell { font-weight: bold; background: #f0f7ff; color: #0c2461; }
+        .live-grd-cell { font-weight: bold; background: #eafaf1; color: #1e8449; }
 
         .footer-sig { display: flex; justify-content: space-between; margin-top: 35px; text-align: center; font-weight: bold; font-size: 19px; }
         .seal-space { margin: 5px auto; width: 110px; height: 110px; border: 2px dashed #1e3799; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #1e3799; background: #f7f9ff; }
         .date-box { font-size: 16px; margin-top: 5px; color: #333; }
+
+        /* પ્રિન્ટ કરતી વખતે સ્ક્રીન જેવું જ પેજ સેટ કરવા માટે (માત્ર .no-print છુપાશે) */
+        @media print {
+            .no-print { display: none !important; }
+            #entryArea { overflow: visible !important; display: block !important; white-space: normal !important; }
+        }
+    th, td { font-size: 14px !important; padding: 5px !important; }
+        }
 
         /* મોબાઈલ રિસ્પોન્સિવ સુધારા */
         @media (max-width: 768px) {
@@ -85,19 +96,13 @@
 <body>
 
 <div class="container">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <div>
-            <button class="btn-backup" onclick="exportBackup()">📥 Backup</button>
-            <button class="btn-restore" onclick="document.getElementById('importFile').click()">📤 Restore</button>
-            <input type="file" id="importFile" style="display:none" accept=".json" onchange="importBackup(event)">
-        </div>
+    <div class="no-print" style="display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px;">
         <div>
             <button class="sub-btn" style="background:#e67e22; color:white;" onclick="checkAdminAccess()">⚙️ એડમીન સેટઅપ</button>
-            <button class="btn btn-red" onclick="clearData()">🗑️</button>
         </div>
     </div>
 
-    <h2 style="text-align: center; color: #1e3799; margin: 15px 0 5px 0;">📄 શાળાકીય મૂલ્યાંકન સોફ્ટવેર</h2>
+    <h2 style="text-align: center; color: #1e3799; margin: 15px 0 5px 0;">📄 શાળાકીય મૂલ્યાંકન પત્રક</h2>
     <div style="text-align: center; font-weight: bold; font-size: 18px; color: #d32f2f; margin-bottom: 15px;">
         પ્રાથમિક શાળા વાંકાનેર, તા. બારડોલી, જી. સુરત - પરિણામ
     </div>
@@ -115,7 +120,19 @@
                 </div>
             </div>
 
-            <div id="adminEditableContent" style="opacity: 0.4; pointer-events: none;">
+            <div id="adminEditableContent" style="display: none;">
+                <!-- માત્ર એડમીન અનલોક થાય ત્યારે જ Backup, Restore અને All Clear દેખાશે -->
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f4f6f9; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #dcdde1;">
+                    <div>
+                        <button class="btn-backup" onclick="exportBackup()">📥 Backup (બધા ધોરણ)</button>
+                        <button class="btn-restore" onclick="document.getElementById('importFile').click()">📤 Restore</button>
+                        <input type="file" id="importFile" style="display:none" accept=".json" onchange="importBackup(event)">
+                    </div>
+                    <div>
+                        <button class="btn btn-red" style="margin:0;" onclick="clearData()">🗑️ All Clear</button>
+                    </div>
+                </div>
+
                 <label><b>ધોરણ પસંદ કરો:</b></label>
                 <select id="stdSelect" onchange="onStdDropdownChange()" style="font-weight: bold; color: #0c2461; border: 2px solid #1e3799;">
                     <option value="1">ધોરણ ૧</option>
@@ -153,10 +170,10 @@
                 <p style="font-size: 13px; color: #555; margin: 0 0 5px 0;">દા.ત. ગુજરાતી,40,40,20,40,40,20</p>
                 <textarea id="subsConfigRaw" rows="5" placeholder="ગુજરાતી,40,40,20,40,40,20&#10;ગણિત,40,40,20,40,40,20"></textarea>
 
-                <label style="margin-top: 15px; display:block;"><b>વ્યક્તિત્વ વિકાસના મહત્તમ ગુણ:</b></label>
+                <label style="margin-top: 15px; display:block;"><b>વ્યક્તિત્વ વિકાસના મહત્તમ ગુણ (પ્રથમ સત્ર માટે સત્ર-૨ માં 0 રાખો):</b></label>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <input type="number" id="persMax1" placeholder="સત્ર-૧ (દા.ત. 200)" value="400">
-                    <input type="number" id="persMax2" placeholder="સત્ર-૨ (દા.ત. 200)" value="400">
+                    <input type="number" id="persMax1" placeholder="સત્ર-૧ (દા.ત. 400)" value="400">
+                    <input type="number" id="persMax2" placeholder="સત્ર-૨ (0 અથવા 400)" value="400">
                 </div>
 
                 <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px dashed #3498db;">
@@ -194,10 +211,20 @@
 
     <!-- પેજ ૨: ઓટો-સેવ માર્ક એન્ટ્રી પેજ -->
     <div id="p2" class="page">
-        <button class="sub-btn" onclick="showPage('1_5')">⬅ ધોરણ પસંદગી પર જાઓ</button>
-        <div id="subButtons" style="text-align:center; margin: 10px 0;"></div>
+        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+            <button class="sub-btn" onclick="showPage('1_5')">⬅ ધોરણ પસંદગી પર જાઓ</button>
+            <div id="activeStdBadge" style="background: #1e3799; color: white; padding: 8px 18px; border-radius: 8px; font-weight: bold; font-size: 18px;">
+                ધોરણ: -
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button class="btn-print-entry" onclick="printEntrySheet()">🖨️ Generate PDF / Print</button>
+                <button class="btn-excel" style="margin:0;" onclick="document.getElementById('excelImportInput').click()">📥 Import from Excel</button>
+                <input type="file" id="excelImportInput" style="display:none" accept=".xlsx, .xls" onchange="importFromExcel(event)">
+            </div>
+        </div>
+        <div id="subButtons" class="no-print" style="text-align:center; margin: 10px 0;"></div>
         <div id="entryArea"></div>
-        <button class="btn" onclick="goToDownload()" style="background:#27ae60; margin-top: 20px;">રિઝલ્ટ જનરેટ કરો ➔</button>
+        <button class="btn no-print" onclick="goToDownload()" style="background:#27ae60; margin-top: 20px;">રિઝલ્ટ જનરેટ કરો ➔</button>
     </div>
 
     <!-- પેજ ૩: ડાઉનલોડ પેજ -->
@@ -267,16 +294,63 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
+    const ALL_STANDARDS = ["1", "2", "3", "4", "5", "6A", "6B", "7A", "7B", "8A", "8B"];
     let baseStorageKey = "default_school_data";
+    let currentSubIdx = 0;
+    let currentViewMode = 'sub'; // 'sub', 'pers', 'att'
     
     function getSelectedStd() {
         let sel = document.getElementById('stdSelect');
         return sel ? sel.value : "1";
     }
 
+    function getStdDisplayName(stdVal) {
+        const map = {
+            "1": "ધોરણ ૧", "2": "ધોરણ ૨", "3": "ધોરણ ૩", "4": "ધોરણ ૪", "5": "ધોરણ ૫",
+            "6A": "ધોરણ ૬-અ", "6B": "ધોરણ ૬-બ",
+            "7A": "ધોરણ ૭-અ", "7B": "ધોરણ ૭-બ",
+            "8A": "ધોરણ ૮-અ", "8B": "ધોરણ ૮-બ"
+        };
+        return map[stdVal] || ("ધોરણ " + stdVal);
+    }
+
     function getActiveStorageKey() {
         let stdVal = document.getElementById('std') ? document.getElementById('std').value : getSelectedStd();
         return baseStorageKey + "_Std_" + (stdVal || "1");
+    }
+
+    // વ્યક્તિત્વ વિકાસની ગણતરી (સત્ર-૨ ના મહત્તમ ગુણ 0 હોય તો માત્ર સત્ર-૧ ગણાય)
+    function getPersonalityStats(idx) {
+        let p1Max = Number(document.getElementById('persMax1').value) || 400;
+        let rawP2 = document.getElementById('persMax2').value;
+        let p2Max = (rawP2 !== '' && rawP2 !== null && rawP2 !== undefined) ? Number(rawP2) : 400;
+
+        let p1Val = Number(marksData['p1_' + idx] || 0);
+        let p2Val = Number(marksData['p2_' + idx] || 0);
+
+        if (p2Max === 0) {
+            let per = p1Max > 0 ? (p1Val / p1Max) * 100 : 0;
+            return {
+                isSem1Only: true,
+                max: p1Max,
+                obt: p1Val,
+                per: per,
+                label: "વ્યક્તિત્વ વિકાસ (સત્ર-૧)"
+            };
+        } else {
+            let maxAvg = (p1Max + p2Max) / 2;
+            let obtAvg = (p1Val + p2Val) / 2;
+            let p1Per = p1Max > 0 ? (p1Val / p1Max) * 100 : 0;
+            let p2Per = p2Max > 0 ? (p2Val / p2Max) * 100 : 0;
+            let avgPer = (p1Per + p2Per) / 2;
+            return {
+                isSem1Only: false,
+                max: maxAvg,
+                obt: obtAvg,
+                per: avgPer,
+                label: "વ્યક્તિત્વ વિકાસ (સરેરાશ)"
+            };
+        }
     }
 
     let students = [], subjectsConfig = [], marksData = {}, ranks = {}, logoData = "", saraswatiData = "";
@@ -291,8 +365,7 @@
             let doc = await db.collection("SchoolData").doc(baseStorageKey + "_PIN").get();
             let savedPin = doc.exists ? doc.data().pin : localStorage.getItem('appPin_' + baseStorageKey);
             if(!savedPin) {
-                document.getElementById('adminEditableContent').style.opacity = '1';
-                document.getElementById('adminEditableContent').style.pointerEvents = 'auto';
+                document.getElementById('adminEditableContent').style.display = 'block';
                 document.getElementById('adminPasswordBox').style.display = 'none';
             }
         } catch(e) { console.log(e); }
@@ -307,8 +380,7 @@
             let savedPin = doc.exists ? doc.data().pin : localStorage.getItem('appPin_' + baseStorageKey);
             
             if(enteredPin === savedPin) {
-                document.getElementById('adminEditableContent').style.opacity = '1';
-                document.getElementById('adminEditableContent').style.pointerEvents = 'auto';
+                document.getElementById('adminEditableContent').style.display = 'block';
                 document.getElementById('adminPasswordBox').style.display = 'none';
                 alert("એડમીન સેટઅપ અનલોક થઈ ગયું છે!");
             } else {
@@ -325,14 +397,13 @@
             let savedPin = doc.exists ? doc.data().pin : localStorage.getItem('appPin_' + baseStorageKey);
             if(!savedPin) {
                 showPage(1);
-                document.getElementById('adminEditableContent').style.opacity = '1';
-                document.getElementById('adminEditableContent').style.pointerEvents = 'auto';
+                document.getElementById('adminEditableContent').style.display = 'block';
                 document.getElementById('adminPasswordBox').style.display = 'none';
             } else {
                 showPage(1);
-                document.getElementById('adminEditableContent').style.opacity = '0.4';
-                document.getElementById('adminEditableContent').style.pointerEvents = 'none';
+                document.getElementById('adminEditableContent').style.display = 'none';
                 document.getElementById('adminPasswordBox').style.display = 'block';
+                document.getElementById('adminPinInput').value = '';
             }
         } catch(e) {
             showPage(1);
@@ -358,8 +429,8 @@
                 document.getElementById('rDate').value = data.rDate || "";
                 document.getElementById('stuDataRaw').value = data.stuDataRaw || "";
                 document.getElementById('subsConfigRaw').value = data.subsConfigRaw || "";
-                document.getElementById('persMax1').value = data.persMax1 || "400";
-                document.getElementById('persMax2').value = data.persMax2 || "400";
+                document.getElementById('persMax1').value = (data.persMax1 !== undefined && data.persMax1 !== '') ? data.persMax1 : "400";
+                document.getElementById('persMax2').value = (data.persMax2 !== undefined && data.persMax2 !== '') ? data.persMax2 : "400";
                 logoData = data.logoData || "";
                 saraswatiData = data.saraswatiData || "";
             } else {
@@ -385,6 +456,7 @@
         if(!raw || !subRaw) return alert("કૃપા કરીને વિદ્યાર્થીઓની વિગતો અને વિષયોની ગોઠવણી ભરો!");
 
         let currentStorageKey = baseStorageKey + "_Std_" + getSelectedStd();
+        let p2InputVal = document.getElementById('persMax2').value;
         let payload = {
             sch: document.getElementById('sch').value,
             schDice: document.getElementById('schDice').value,
@@ -392,7 +464,7 @@
             stuDataRaw: raw,
             subsConfigRaw: subRaw,
             persMax1: document.getElementById('persMax1').value,
-            persMax2: document.getElementById('persMax2').value,
+            persMax2: p2InputVal !== '' ? p2InputVal : "400",
             logoData: logoData,
             saraswatiData: saraswatiData
         };
@@ -401,6 +473,11 @@
             await db.collection("SchoolData").doc(currentStorageKey).set(payload);
             await db.collection("SchoolData").doc(baseStorageKey + "_PIN").set({ pin: pin });
             localStorage.setItem('appPin_' + baseStorageKey, pin);
+            
+            document.getElementById('adminEditableContent').style.display = 'none';
+            document.getElementById('adminPasswordBox').style.display = 'block';
+            document.getElementById('adminPinInput').value = '';
+            
             alert("ડેટા સફળતાપૂર્વક ક્લાઉડ પર સેવ અને લોક થઈ ગયો છે! ☁️🔒");
             showPage('1_5');
         } catch(e) {
@@ -439,6 +516,9 @@
         
         let sel = document.getElementById('stdSelect');
         if(sel) sel.value = stdVal;
+
+        let badge = document.getElementById('activeStdBadge');
+        if(badge) badge.innerText = "📘 હાલની ગુણ એન્ટ્રી: " + getStdDisplayName(stdVal);
 
         await loadDataForCurrentStdFromCloud();
         await handleStdChangeCloud();
@@ -482,12 +562,51 @@
             }
         }
         marksData[key] = val; 
+        updateLiveRowStats();
         
         try {
             await db.collection("SchoolMarks").doc(getActiveStorageKey()).set(marksData);
         } catch(e) {
             console.log("Cloud mark save error:", e);
         }
+    }
+
+    // દરેક વિદ્યાર્થીનું ટોટલ અને ગ્રેડ લાઈવ અપડેટ કરવા માટે
+    function updateLiveRowStats() {
+        if (currentViewMode === 'sub') {
+            let sub = subjectsConfig[currentSubIdx];
+            if (!sub) return;
+            let subMax = sub.maxes.reduce((a, b) => a + b, 0);
+            students.forEach((stu, i) => {
+                let total = [1,2,3,4,5,6].reduce((acc, f) => acc + Number(marksData[`m_${i}_${currentSubIdx}_${f}`] || 0), 0);
+                let per = subMax > 0 ? (total / subMax) * 100 : 0;
+                let totEl = document.getElementById(`sub_tot_${i}`);
+                let grdEl = document.getElementById(`sub_grd_${i}`);
+                if (totEl) totEl.innerText = total;
+                if (grdEl) grdEl.innerText = getGFromPercentage(per);
+            });
+        } else if (currentViewMode === 'pers') {
+            students.forEach((stu, i) => {
+                let pStats = getPersonalityStats(i);
+                let totEl = document.getElementById(`pers_tot_${i}`);
+                let grdEl = document.getElementById(`pers_grd_${i}`);
+                if (totEl) totEl.innerText = pStats.obt;
+                if (grdEl) grdEl.innerText = getGFromPercentage(pStats.per);
+            });
+        } else if (currentViewMode === 'att') {
+            let totDays = Number(localStorage.getItem('totalDaysGlobal_' + getActiveStorageKey()) || 0);
+            students.forEach((stu, i) => {
+                let pDay = Number(marksData[`pDay_${i}`] || 0);
+                let attPer = totDays > 0 ? ((pDay / totDays) * 100).toFixed(2) + "%" : "-";
+                let attEl = document.getElementById(`att_per_${i}`);
+                if (attEl) attEl.innerText = attPer;
+            });
+        }
+    }
+
+  // ગુણ એન્ટ્રી પેજ પરના હાલના વિષયની PDF / Print કાઢવા માટે
+    function printEntrySheet() {
+        window.print();
     }
 
     function showPage(n) {
@@ -512,43 +631,98 @@
     }
 
     function loadSub(sIdx) {
+        currentSubIdx = sIdx;
+        currentViewMode = 'sub';
         let sub = subjectsConfig[sIdx];
-        let h = `<h3>વિષય: ${sub.name}</h3><table><tr><th>નામ</th><th>ત્રિ (max ${sub.maxes[0]})</th><th>સ૧ (max ${sub.maxes[1]})</th><th>સ્વ૧ (max ${sub.maxes[2]})</th><th>નવ (max ${sub.maxes[3]})</th><th>સ૨ (max ${sub.maxes[4]})</th><th>સ્વ૨ (max ${sub.maxes[5]})</th></tr>`;
+        let subMax = sub.maxes.reduce((a, b) => a + b, 0);
+        let stdTitle = getStdDisplayName(getSelectedStd());
+        let h = `<h3 style="margin:8px 0; color:#0c2461;">${stdTitle} — વિષય: ${sub.name} (કુલ ગુણ: ${subMax})</h3>
+                 <table>
+                 <tr>
+                    <th style="width:65px;">હા.નં.</th>
+                    <th>નામ</th>
+                    <th>ત્રિ (max ${sub.maxes[0]})</th>
+                    <th>સ૧ (max ${sub.maxes[1]})</th>
+                    <th>સ્વ૧ (max ${sub.maxes[2]})</th>
+                    <th>નવ (max ${sub.maxes[3]})</th>
+                    <th>સ૨ (max ${sub.maxes[4]})</th>
+                    <th>સ્વ૨ (max ${sub.maxes[5]})</th>
+                    <th>કુલ (${subMax})</th>
+                    <th>ગ્રેડ</th>
+                 </tr>`;
         students.forEach((stu, i) => {
-            h += `<tr><td style="text-align:left;">${stu.name}</td>`;
+            let total = [1,2,3,4,5,6].reduce((acc, f) => acc + Number(marksData[`m_${i}_${sIdx}_${f}`] || 0), 0);
+            let per = subMax > 0 ? (total / subMax) * 100 : 0;
+            h += `<tr><td><b>${stu.roll}</b></td><td style="text-align:left;">${stu.name}</td>`;
             for(let f=1; f<=6; f++) {
                 let k = `m_${i}_${sIdx}_${f}`;
                 let mLimit = sub.maxes[f-1];
                 h += `<td><input type="number" max="${mLimit}" oninput="saveMarksCloud('${k}', this.value, ${mLimit})" value="${marksData[k]||''}"></td>`;
             }
-            h += `</tr>`;
+            h += `<td id="sub_tot_${i}" class="live-tot-cell">${total}</td>
+                  <td id="sub_grd_${i}" class="live-grd-cell">${getGFromPercentage(per)}</td></tr>`;
         });
         document.getElementById('entryArea').innerHTML = h + `</table>`;
     }
 
     function loadPers() {
+        currentViewMode = 'pers';
         let p1Max = Number(document.getElementById('persMax1').value) || 400;
-        let p2Max = Number(document.getElementById('persMax2').value) || 400;
-        let h = `<h3>વ્યક્તિત્વ વિકાસ</h3><table><tr><th>નામ</th><th>સત્ર-૧ (max ${p1Max})</th><th>સત્ર-૨ (max ${p2Max})</th></tr>`;
+        let rawP2 = document.getElementById('persMax2').value;
+        let p2Max = (rawP2 !== '' && rawP2 !== null && rawP2 !== undefined) ? Number(rawP2) : 400;
+        let stdTitle = getStdDisplayName(getSelectedStd());
+        let finalLabel = p2Max === 0 ? `અંતિમ (${p1Max})` : `સરેરાશ (${(p1Max+p2Max)/2})`;
+
+        let h = `<h3 style="margin:8px 0; color:#0c2461;">${stdTitle} — વ્યક્તિત્વ વિકાસ</h3>
+                 <table>
+                 <tr>
+                    <th style="width:65px;">હા.નં.</th>
+                    <th>નામ</th>
+                    <th>સત્ર-૧ (max ${p1Max})</th>
+                    <th>સત્ર-૨ (max ${p2Max})</th>
+                    <th>${finalLabel}</th>
+                    <th>ગ્રેડ</th>
+                 </tr>`;
         students.forEach((stu, i) => {
+            let pStats = getPersonalityStats(i);
             h += `<tr>
+                <td><b>${stu.roll}</b></td>
                 <td style="text-align:left;">${stu.name}</td>
-                <td><input type="number" max="${p1Max}" oninput="saveMarksCloud('p1_${i}', this.value, ${p1Max})" value="${marksData['p1_'+i]||''}" style="width:120px !important;"></td>
-                <td><input type="number" max="${p2Max}" oninput="saveMarksCloud('p2_${i}', this.value, ${p2Max})" value="${marksData['p2_'+i]||''}" style="width:120px !important;"></td>
+                <td><input type="number" max="${p1Max}" oninput="saveMarksCloud('p1_${i}', this.value, ${p1Max})" value="${marksData['p1_'+i]||''}" style="width:110px !important;"></td>
+                <td><input type="number" max="${p2Max}" oninput="saveMarksCloud('p2_${i}', this.value, ${p2Max})" value="${marksData['p2_'+i]||''}" style="width:110px !important;"></td>
+                <td id="pers_tot_${i}" class="live-tot-cell">${pStats.obt}</td>
+                <td id="pers_grd_${i}" class="live-grd-cell">${getGFromPercentage(pStats.per)}</td>
             </tr>`;
         });
         document.getElementById('entryArea').innerHTML = h + `</table>`;
     }
 
     function loadAtt() {
+        currentViewMode = 'att';
         let currentTotal = localStorage.getItem('totalDaysGlobal_' + getActiveStorageKey()) || '';
-        let h = `<div style="background:#f1f2f6; padding:15px; border-radius:10px; margin-bottom:10px;">
+        let totDaysNum = Number(currentTotal || 0);
+        let stdTitle = getStdDisplayName(getSelectedStd());
+        let h = `<h3 style="margin:8px 0; color:#0c2461;">${stdTitle} — હાજરી પત્રક</h3>
+                 <div style="background:#f1f2f6; padding:15px; border-radius:10px; margin-bottom:10px;">
                     <label><b>કુલ શૈક્ષણિક દિવસો: </b></label>
-                    <input type="number" id="totalDaysGlobal" oninput="localStorage.setItem('totalDaysGlobal_'+getActiveStorageKey(), this.value)" value="${currentTotal}" style="width:120px !important;">
+                    <input type="number" id="totalDaysGlobal" oninput="localStorage.setItem('totalDaysGlobal_'+getActiveStorageKey(), this.value); updateLiveRowStats();" value="${currentTotal}" style="width:120px !important;">
                  </div>
-                 <table><tr><th>નામ</th><th>હાજર દિવસો</th></tr>`;
+                 <table>
+                 <tr>
+                    <th style="width:65px;">હા.નં.</th>
+                    <th>નામ</th>
+                    <th>હાજર દિવસો</th>
+                    <th>હાજરી %</th>
+                 </tr>`;
         students.forEach((stu, i) => {
-            h += `<tr><td style="text-align:left;">${stu.name}</td><td><input type="number" oninput="saveMarksCloud('pDay_${i}', this.value, 365)" value="${marksData['pDay_'+i]||''}" style="width:150px !important;"></td></tr>`;
+            let pDay = Number(marksData['pDay_'+i] || 0);
+            let attPer = totDaysNum > 0 ? ((pDay / totDaysNum) * 100).toFixed(2) + "%" : "-";
+            h += `<tr>
+                <td><b>${stu.roll}</b></td>
+                <td style="text-align:left;">${stu.name}</td>
+                <td><input type="number" oninput="saveMarksCloud('pDay_${i}', this.value, 365)" value="${marksData['pDay_'+i]||''}" style="width:140px !important;"></td>
+                <td id="att_per_${i}" class="live-tot-cell">${attPer}</td>
+            </tr>`;
         });
         document.getElementById('entryArea').innerHTML = h + `</table>`;
     }
@@ -568,10 +742,6 @@
     }
 
     function calculateRanks() {
-        let p1Max = Number(document.getElementById('persMax1').value) || 400;
-        let p2Max = Number(document.getElementById('persMax2').value) || 400;
-        let persMaxAvg = (p1Max + p2Max) / 2;
-
         let scores = students.map((stu, i) => {
             let totalObt = 0;
             let totalMax = 0;
@@ -581,11 +751,12 @@
                 let subObt = [1,2,3,4,5,6].reduce((acc, f) => acc + Number(marksData[`m_${i}_${si}_${f}`]||0), 0);
                 totalObt += subObt;
             });
-            totalMax += persMaxAvg;
-            let pAvgObt = (Number(marksData['p1_'+i]||0) + Number(marksData['p2_'+i]||0)) / 2;
-            totalObt += pAvgObt;
 
-            let percentage = (totalObt / totalMax) * 100;
+            let pStats = getPersonalityStats(i);
+            totalMax += pStats.max;
+            totalObt += pStats.obt;
+
+            let percentage = totalMax > 0 ? (totalObt / totalMax) * 100 : 0;
             return { index: i, percentage: percentage };
         });
         scores.sort((a, b) => b.percentage - a.percentage);
@@ -610,9 +781,7 @@
         const globalTotalDays = localStorage.getItem('totalDaysGlobal_' + currentStorageKey) || '0';
         const pDaysVal = marksData['pDay_' + idx] || '0'; 
 
-        let p1Max = Number(document.getElementById('persMax1').value) || 400;
-        let p2Max = Number(document.getElementById('persMax2').value) || 400;
-        let persMaxTotal = (p1Max + p2Max) / 2;
+        let pStats = getPersonalityStats(idx);
 
         document.getElementById('pdf-logo').src = logoData;
         document.getElementById('pdf-saraswati').src = saraswatiData;
@@ -637,24 +806,17 @@
             let total = [1,2,3,4,5,6].reduce((acc, f) => acc + Number(marksData[`m_${idx}_${si}_${f}`]||0), 0);
             grandTotalMax += subMax;
             grandTotalObt += total;
-            let subPercentage = (total / subMax) * 100;
+            let subPercentage = subMax > 0 ? (total / subMax) * 100 : 0;
             tableHtml += `<tr><td>${si+1}</td><td style="text-align:left;">${sub.name}</td><td>${subMax}</td><td>${total}</td><td>${getGFromPercentage(subPercentage)}</td></tr>`;
         });
 
-        grandTotalMax += persMaxTotal;
-        let p1Val = Number(marksData['p1_'+idx]||0);
-        let p2Val = Number(marksData['p2_'+idx]||0);
-        let pAvgObt = (p1Val + p2Val) / 2;
-        grandTotalObt += pAvgObt;
-
-        let p1Per = (p1Val / p1Max) * 100;
-        let p2Per = (p2Val / p2Max) * 100;
-        let pAvgPer = (p1Per + p2Per) / 2;
+        grandTotalMax += pStats.max;
+        grandTotalObt += pStats.obt;
 
         let serialNo = subjectsConfig.length + 1;
-        tableHtml += `<tr><td>${serialNo}</td><td style="text-align:left;">વ્યક્તિત્વ વિકાસ (સરેરાશ)</td><td>${persMaxTotal}</td><td>${pAvgObt}</td><td>${getGFromPercentage(pAvgPer)}</td></tr>`;
+        tableHtml += `<tr><td>${serialNo}</td><td style="text-align:left;">${pStats.label}</td><td>${pStats.max}</td><td>${pStats.obt}</td><td>${getGFromPercentage(pStats.per)}</td></tr>`;
         
-        let finalPercentage = (grandTotalObt / grandTotalMax) * 100;
+        let finalPercentage = grandTotalMax > 0 ? (grandTotalObt / grandTotalMax) * 100 : 0;
         tableHtml += `<tr class="grand-total-row"><td>${serialNo+1}</td><td style="text-align:left;">કુલ ગુણ</td><td>${grandTotalMax}</td><td>${grandTotalObt}</td><td>${getGFromPercentage(finalPercentage)}</td></tr>`;
         
         tableHtml += `<tr class="summary-row"><td colspan="2">ટકાવારી: ${finalPercentage.toFixed(2)}%</td><td colspan="2">એકંદરે ગ્રેડ: ${getGFromPercentage(finalPercentage)}</td><td>ક્રમ: ${ranks[idx] || "-"}</td></tr>`;
@@ -696,16 +858,13 @@
         if (students.length === 0) return alert("ડેટા નથી!");
         let currentStorageKey = getActiveStorageKey();
         let globalDays = localStorage.getItem('totalDaysGlobal_' + currentStorageKey) || 0;
-        let p1Max = Number(document.getElementById('persMax1').value) || 400;
-        let p2Max = Number(document.getElementById('persMax2').value) || 400;
-        let persMaxTotal = (p1Max + p2Max) / 2;
 
         let excelData = [];
         let header = ["રોલ નં", "નામ", "જીઆર નં"];
         subjectsConfig.forEach(s => {
             header.push(`${s.name}-ત્રિ`, `${s.name}-સ૧`, `${s.name}-સ્વ૧`, `${s.name}-નવ`, `${s.name}-સ૨`, `${s.name}-સ્વ૨`, `${s.name}-કુલ`, `${s.name}-ગ્રેડ`);
         });
-        header.push("હાજર દિવસો", "કુલ દિવસો", "હાજરી %", "વ્યક્તિત્વ સ૧", "વ્યક્તિત્વ સરેરાશ", "કુલ ગુણ", "ટકાવારી", "ગ્રેડ", "ક્રમ");
+        header.push("હાજર દિવસો", "કુલ દિવસો", "હાજરી %", "વ્યક્તિત્વ સ૧", "વ્યક્તિત્વ સ૨", "વ્યક્તિત્વ અંતિમ", "કુલ ગુણ", "ટકાવારી", "ગ્રેડ", "ક્રમ");
         excelData.push(header);
 
         students.forEach((stu, i) => {
@@ -718,25 +877,238 @@
                 let marks = [1,2,3,4,5,6].map(f => Number(marksData[`m_${i}_${si}_${f}`]||0));
                 let total = marks.reduce((a, b) => a + b, 0);
                 subTotalSum += total;
-                row.push(...marks, total, getGFromPercentage((total/subMax)*100));
+                row.push(...marks, total, getGFromPercentage(subMax > 0 ? (total/subMax)*100 : 0));
             });
             let pDay = Number(marksData['pDay_'+i]||0);
             let attPer = globalDays > 0 ? ((pDay/globalDays)*100).toFixed(2) : 0;
             let p1 = Number(marksData['p1_'+i]||0);
             let p2 = Number(marksData['p2_'+i]||0);
-            let pAvg = (p1 + p2) / 2;
-            let finalMax = subMaxSum + persMaxTotal;
-            let finalTotal = subTotalSum + pAvg;
-            let finalPr = ((finalTotal / finalMax) * 100).toFixed(2);
+            let pStats = getPersonalityStats(i);
             
-            row.push(pDay, globalDays, attPer+"%", p1, pAvg, finalTotal, finalPr+"%", getGFromPercentage(finalPr), ranks[i] || "-");
+            let finalMax = subMaxSum + pStats.max;
+            let finalTotal = subTotalSum + pStats.obt;
+            let finalPr = finalMax > 0 ? ((finalTotal / finalMax) * 100).toFixed(2) : "0.00";
+            
+            row.push(pDay, globalDays, attPer+"%", p1, p2, pStats.obt, finalTotal, finalPr+"%", getGFromPercentage(finalPr), ranks[i] || "-");
             excelData.push(row);
         });
 
         const ws = XLSX.utils.aoa_to_sheet(excelData);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "MarkSheet_Register");
-        XLSX.writeFile(wb, "School_Result_Register.xlsx");
+        XLSX.writeFile(wb, `School_Result_Register_Std_${getSelectedStd()}.xlsx`);
+    }
+
+    // Excel માંથી માર્કસ Import કરવાનું ફંક્શન
+    function importFromExcel(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (students.length === 0) return alert("પહેલા વિદ્યાર્થીઓની યાદી લોડ થવા દો!");
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                if (rows.length < 2) return alert("Excel ફાઈલ ખાલી છે!");
+
+                const header = rows[0].map(h => String(h || '').trim());
+                let updatedCount = 0;
+
+                for (let r = 1; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!row || row.length === 0) continue;
+
+                    let rowRoll = String(row[0] || '').trim();
+                    let rowName = String(row[1] || '').trim();
+                    let rowGr = String(row[2] || '').trim();
+
+                    let stuIdx = students.findIndex(s => 
+                        (rowGr && rowGr !== '-' && String(s.gr).trim() === rowGr) ||
+                        (rowRoll && rowRoll !== '-' && String(s.roll).trim() === rowRoll && String(s.name).trim() === rowName) ||
+                        (rowName && String(s.name).trim() === rowName)
+                    );
+
+                    if (stuIdx === -1) continue;
+
+                    subjectsConfig.forEach((sub, si) => {
+                        const suffixes = ['-ત્રિ', '-સ૧', '-સ્વ૧', '-નવ', '-સ૨', '-સ્વ૨'];
+                        suffixes.forEach((suf, fIdx) => {
+                            let colIdx = header.indexOf(sub.name + suf);
+                            if (colIdx !== -1 && row[colIdx] !== undefined && row[colIdx] !== '') {
+                                let val = Number(row[colIdx]);
+                                if (!isNaN(val)) {
+                                    let maxLimit = sub.maxes[fIdx];
+                                    if (val > maxLimit) val = maxLimit;
+                                    marksData[`m_${stuIdx}_${si}_${fIdx + 1}`] = val;
+                                }
+                            }
+                        });
+                    });
+
+                    let p1Col = header.indexOf("વ્યક્તિત્વ સ૧");
+                    if (p1Col !== -1 && row[p1Col] !== undefined && row[p1Col] !== '') {
+                        let v1 = Number(row[p1Col]);
+                        if (!isNaN(v1)) marksData[`p1_${stuIdx}`] = v1;
+                    }
+
+                    let p2Col = header.indexOf("વ્યક્તિત્વ સ૨");
+                    if (p2Col !== -1 && row[p2Col] !== undefined && row[p2Col] !== '') {
+                        let v2 = Number(row[p2Col]);
+                        if (!isNaN(v2)) marksData[`p2_${stuIdx}`] = v2;
+                    }
+
+                    let pDayCol = header.indexOf("હાજર દિવસો");
+                    if (pDayCol !== -1 && row[pDayCol] !== undefined && row[pDayCol] !== '') {
+                        let vd = Number(row[pDayCol]);
+                        if (!isNaN(vd)) marksData[`pDay_${stuIdx}`] = vd;
+                    }
+
+                    let totDaysCol = header.indexOf("કુલ દિવસો");
+                    if (totDaysCol !== -1 && row[totDaysCol] !== undefined && row[totDaysCol] !== '') {
+                        let td = Number(row[totDaysCol]);
+                        if (!isNaN(td) && td > 0) {
+                            localStorage.setItem('totalDaysGlobal_' + getActiveStorageKey(), td);
+                        }
+                    }
+
+                    updatedCount++;
+                }
+
+                await db.collection("SchoolMarks").doc(getActiveStorageKey()).set(marksData);
+
+                if (currentViewMode === 'sub') loadSub(currentSubIdx);
+                else if (currentViewMode === 'pers') loadPers();
+                else if (currentViewMode === 'att') loadAtt();
+
+                alert(`Excel માંથી ${updatedCount} વિદ્યાર્થીઓના માર્કસ સફળતાપૂર્વક Import અને સેવ થઈ ગયા છે! 📊✅`);
+            } catch (err) {
+                alert("Excel Import કરવામાં ભૂલ આવી: " + err.message);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+        event.target.value = "";
+    }
+
+    // બધા ધોરણનો એકસાથે Backup
+    async function exportBackup() {
+        try {
+            let allStandardsBackup = {};
+            let totalDaysBackup = {};
+
+            for (let stdCode of ALL_STANDARDS) {
+                let stdKey = baseStorageKey + "_Std_" + stdCode;
+                let setupDoc = await db.collection("SchoolData").doc(stdKey).get();
+                let marksDoc = await db.collection("SchoolMarks").doc(stdKey).get();
+
+                let hasSetup = setupDoc.exists;
+                let hasMarks = marksDoc.exists;
+                let tDays = localStorage.getItem('totalDaysGlobal_' + stdKey);
+
+                if (hasSetup || hasMarks || (tDays !== null && tDays !== '')) {
+                    allStandardsBackup[stdCode] = {
+                        setupData: hasSetup ? setupDoc.data() : null,
+                        marksData: hasMarks ? marksDoc.data() : null
+                    };
+                }
+                if (tDays !== null && tDays !== '') {
+                    totalDaysBackup[stdKey] = tDays;
+                }
+            }
+
+            let pinDoc = await db.collection("SchoolData").doc(baseStorageKey + "_PIN").get();
+            let savedPin = pinDoc.exists ? pinDoc.data().pin : (localStorage.getItem('appPin_' + baseStorageKey) || '');
+
+            let backupPayload = {
+                version: "all_standards_v1",
+                exportedAt: new Date().toISOString(),
+                pin: savedPin,
+                standards: allStandardsBackup,
+                totalDaysGlobalMap: totalDaysBackup
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupPayload, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `All_Standards_Backup.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+
+            alert("બધા ધોરણનો સંપૂર્ણ બેકઅપ એક ફાઈલમાં ડાઉનલોડ થઈ ગયો છે! 📥");
+        } catch (e) {
+            alert("બેકઅપ લેવામાં ભૂલ આવી: " + e.message);
+        }
+    }
+
+    // બધા ધોરણનો એકસાથે Restore
+    async function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+
+                if (imported.standards && typeof imported.standards === 'object') {
+                    for (let stdCode of Object.keys(imported.standards)) {
+                        let stdKey = baseStorageKey + "_Std_" + stdCode;
+                        let item = imported.standards[stdCode];
+
+                        if (item.setupData) {
+                            await db.collection("SchoolData").doc(stdKey).set(item.setupData);
+                        }
+                        if (item.marksData) {
+                            await db.collection("SchoolMarks").doc(stdKey).set(item.marksData);
+                        }
+                    }
+
+                    if (imported.totalDaysGlobalMap && typeof imported.totalDaysGlobalMap === 'object') {
+                        for (let tKey of Object.keys(imported.totalDaysGlobalMap)) {
+                            localStorage.setItem('totalDaysGlobal_' + tKey, imported.totalDaysGlobalMap[tKey]);
+                        }
+                    }
+
+                    if (imported.pin) {
+                        localStorage.setItem('appPin_' + baseStorageKey, imported.pin);
+                        await db.collection("SchoolData").doc(baseStorageKey + "_PIN").set({ pin: imported.pin });
+                    }
+
+                    await loadDataForCurrentStdFromCloud();
+                    alert("બધા ધોરણનો ડેટા સફળતાપૂર્વક Restore થઈ ગયો છે! 📤");
+                    location.reload();
+                    return;
+                }
+
+                let targetKey = imported.stdKey || getActiveStorageKey();
+                if (imported.setupData && Object.keys(imported.setupData).length > 0) {
+                    await db.collection("SchoolData").doc(targetKey).set(imported.setupData);
+                }
+                if (imported.marksData && Object.keys(imported.marksData).length > 0) {
+                    await db.collection("SchoolMarks").doc(targetKey).set(imported.marksData);
+                    marksData = imported.marksData;
+                }
+                if (imported.totalDaysGlobal !== undefined) {
+                    localStorage.setItem('totalDaysGlobal_' + targetKey, imported.totalDaysGlobal);
+                }
+                if (imported.pin) {
+                    localStorage.setItem('appPin_' + baseStorageKey, imported.pin);
+                    await db.collection("SchoolData").doc(baseStorageKey + "_PIN").set({ pin: imported.pin });
+                }
+
+                await loadDataForCurrentStdFromCloud();
+                alert("ડેટા સફળતાપૂર્વક Restore થઈ ગયો છે! 📤");
+                location.reload();
+            } catch (err) {
+                alert("ફાઈલ Restore કરવામાં ભૂલ: " + err.message);
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = "";
     }
 
     function clearData() { 
