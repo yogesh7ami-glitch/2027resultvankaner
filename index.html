@@ -6,7 +6,8 @@
     <title>પ્રોફેશનલ શાળાકીય મૂલ્યાંકન પત્રક</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- રંગીન અને સ્ટાઈલિશ Excel Export માટે xlsx-js-style -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -16,8 +17,8 @@
         @import url('https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;600;700&display=swap');
         
         * { box-sizing: border-box; }
-        body { font-family: 'Hind Vadodara', sans-serif; background: #f0f2f5; padding: 15px; margin: 0; }
-        .container { max-width: 1100px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); border-top: 6px solid #d32f2f; }
+        body { font-family: 'Hind Vadodara', sans-serif; background: #f0f2f5; padding: 15px; margin: 0; overflow-x: hidden; }
+        .container { max-width: 1100px; width: 100%; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); border-top: 6px solid #d32f2f; overflow-x: hidden; }
         .page { display: none; }
         .active { display: block; }
         
@@ -40,6 +41,26 @@
         .std-block { background: #f8f9fa; border: 2px solid #3498db; color: #0c2461; padding: 15px; text-align: center; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.3s; }
         .std-block:hover { background: #3498db; color: white; }
         .std-block.selected { background: #1e3799; color: white; border-color: #0c2461; box-shadow: 0 4px 10px rgba(30,55,153,0.3); }
+
+        .login-box { max-width: 440px; margin: 20px auto; background: #f8faff; border: 2px solid #1e3799; border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(30,55,153,0.1); }
+        .login-box h3 { color: #1e3799; text-align: center; margin-top: 0; font-size: 22px; }
+
+        .super-admin-box { background: #eef6ff; border: 2px solid #2980b9; border-radius: 10px; padding: 15px; margin-bottom: 18px; }
+        .super-admin-box h4 { margin: 0 0 10px 0; color: #0c2461; font-size: 18px; }
+        .school-form-grid { display: grid; grid-template-columns: 1fr 1fr 1.5fr auto; gap: 8px; align-items: center; }
+
+        /* જાતિ અને લિંગ ડ્રોપ-ડાઉન બોક્સ માટે સ્ટાઈલ */
+        .caste-gender-box { background: #f4f8ff; border: 2px solid #3498db; border-radius: 10px; padding: 15px; margin: 12px 0; }
+        .caste-gender-box select { margin: 0; padding: 6px 10px; font-size: 15px; font-weight: bold; color: #0c2461; border: 1.5px solid #1e3799; border-radius: 6px; }
+
+        /* તારીજ ટેબલ માટે સ્ટાઈલ */
+        .tarij-wrapper { margin-top: 25px; border-top: 3px solid #1e3799; padding-top: 15px; text-align: left; }
+        .tarij-table-scroll { overflow-x: auto; width: 100%; }
+        .tarij-table th, .tarij-table td { font-size: 13px !important; padding: 4px 3px !important; text-align: center; border: 1px solid #1e3799; }
+        .tarij-table th { background: #e8f1f9; color: #0c2461; font-weight: 700; }
+        .tarij-std-cell { background: #f4f7ff !important; font-weight: bold; color: #0c2461; vertical-align: middle; }
+        .tarij-tot-col { background: #fff9e6 !important; font-weight: bold; }
+        .tarij-grand-row td { background: #ffeaa7 !important; font-weight: 800; color: #000; }
 
         #pdf-content { background: white; width: 800px; padding: 30px; border: 12px double #1e3799; color: #1a1a1a; position: relative; margin: auto; line-height: 1.3; }
         .school-logo { position: absolute; top: 30px; left: 35px; width: 110px; height: 110px; border: 2px solid #1e3799; border-radius: 50%; padding: 3px; background: white; }
@@ -73,45 +94,65 @@
         .seal-space { margin: 5px auto; width: 110px; height: 110px; border: 2px dashed #1e3799; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #1e3799; background: #f7f9ff; }
         .date-box { font-size: 16px; margin-top: 5px; color: #333; }
 
-        /* પ્રિન્ટ કરતી વખતે સ્ક્રીન જેવું જ પેજ સેટ કરવા માટે (માત્ર .no-print છુપાશે) */
         @media print {
             .no-print { display: none !important; }
             #entryArea { overflow: visible !important; display: block !important; white-space: normal !important; }
-        }
-    th, td { font-size: 14px !important; padding: 5px !important; }
+            body.printing-tarij * { visibility: hidden; }
+            body.printing-tarij #tarijPrintArea, body.printing-tarij #tarijPrintArea * { visibility: visible; }
+            body.printing-tarij #tarijPrintArea { position: absolute; left: 0; top: 0; width: 100%; background: white; padding: 10px; }
+            body.printing-tarij .tarij-table-scroll { overflow: visible !important; }
+            body.printing-tarij .tarij-table th, body.printing-tarij .tarij-table td { font-size: 11px !important; padding: 3px 2px !important; }
         }
 
-       /* મોબાઈલ રિસ્પોન્સિવ સુધારા */
         @media (max-width: 768px) {
-            body { padding: 5px; }
-            .container { padding: 10px; border-radius: 8px; }
-            .std-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; }
+            body { padding: 6px; overflow-x: hidden; }
+            .container { padding: 10px; border-radius: 8px; width: 100%; overflow-x: hidden; }
+            .std-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 6px; }
+            .std-block { padding: 10px 4px; font-size: 14px; }
             .info-grid { grid-template-columns: 1fr !important; }
+            .school-form-grid { grid-template-columns: 1fr !important; }
             input[type="text"], input[type="password"], input[type="date"], textarea, select { font-size: 14px; padding: 8px; }
-            input[type="number"] { width: 62px !important; height: 34px; font-size: 14px; }
-            th, td { font-size: 13px; padding: 5px 4px; }
-            #entryArea, #h-table { overflow-x: auto; display: block; white-space: nowrap; -webkit-overflow-scrolling: touch; }
-            .sub-btn, .btn-excel, .btn-print-entry { padding: 7px 10px; font-size: 13px; margin: 2px; }
-            #activeStdBadge { font-size: 14px !important; padding: 6px 12px !important; width: 100%; text-align: center; }
+            input[type="number"] { width: 60px !important; height: 34px; font-size: 14px; }
+            #entryArea, #h-table, #managedSchoolsList, #casteGenderTableWrap { overflow-x: auto; display: block; white-space: nowrap; -webkit-overflow-scrolling: touch; max-width: 100%; }
+            .sub-btn { padding: 8px 10px; font-size: 13px; margin: 2px; }
+            .login-box { padding: 15px; margin: 10px auto; }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="no-print" style="display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div id="topNavBar" class="no-print" style="display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div id="loggedSchoolBadge" style="background: #eef2ff; color: #1e3799; padding: 6px 14px; border-radius: 8px; font-weight: bold; font-size: 15px; border: 1px solid #c7d2fe;">
+            🏫 શાળા ID: -
+        </div>
         <div>
             <button class="sub-btn" style="background:#e67e22; color:white;" onclick="checkAdminAccess()">⚙️ એડમીન સેટઅપ</button>
+            <button class="sub-btn" style="background:#eb2f06; color:white;" onclick="logoutSchool()">🚪 લોગઆઉટ</button>
         </div>
     </div>
 
-    <h2 style="text-align: center; color: #1e3799; margin: 15px 0 5px 0;">📄 શાળાકીય મૂલ્યાંકન પત્રક</h2>
-    <div style="text-align: center; font-weight: bold; font-size: 18px; color: #d32f2f; margin-bottom: 15px;">
-        પ્રાથમિક શાળા વાંકાનેર, તા. બારડોલી, જી. સુરત - પરિણામ
+    <h2 class="no-print" style="text-align: center; color: #1e3799; margin: 15px 0 5px 0;">📄 શાળાકીય મૂલ્યાંકન પત્રક</h2>
+    <div id="headerSchoolTitle" class="no-print" style="text-align: center; font-weight: bold; font-size: 18px; color: #d32f2f; margin-bottom: 15px;">
+        શાળાકીય પરિણામ પોર્ટલ - લોગીન કરો
+    </div>
+
+    <!-- પેજ 0: શાળા લોગીન પેજ -->
+    <div id="p_login" class="page active">
+        <div class="login-box">
+            <h3>🔐 શાળા લોગીન</h3>
+            <label><b>શાળા ID (UDISE કોડ):</b></label>
+            <input type="text" id="loginSchoolId" placeholder="દા.ત. 24220107503" autocomplete="username">
+            
+            <label><b>પાસવર્ડ:</b></label>
+            <input type="password" id="loginPassword" placeholder="પાસવર્ડ નાખો" autocomplete="current-password" onkeydown="if(event.key==='Enter') loginSchool()">
+            
+            <button class="btn" id="btnSchoolLogin" onclick="loginSchool()">લોગીન કરો ➔</button>
+        </div>
     </div>
 
     <!-- પેજ ૧: એડમીન સેટઅપ પેજ -->
-    <div id="p1" class="page active">
+    <div id="p1" class="page">
         <div style="background: #fff; padding: 20px; border: 1px solid #ddd; border-radius: 10px; margin-top: 15px;">
             <h3 style="color: #1e3799; text-align: center; margin-top: 0;">૧. એડમીન સેટઅપ (વિદ્યાર્થી, વિષય અને ગુણ)</h3>
             
@@ -124,6 +165,18 @@
             </div>
 
             <div id="adminEditableContent" style="display: none;">
+                <!-- માત્ર ડિફોલ્ટ શાળા (24220107503) ના એડમીન માટે નવી શાળા બનાવવાનું બોક્સ -->
+                <div id="superAdminSchoolManager" class="super-admin-box" style="display: none;">
+                    <h4>🏫 નવી શાળા યુઝર અને પાસવર્ડ મેનેજમેન્ટ (ડિફોલ્ટ એડમીન)</h4>
+                    <div class="school-form-grid">
+                        <input type="text" id="newSchoolId" placeholder="શાળા ID / UDISE કોડ" style="margin:0;">
+                        <input type="text" id="newSchoolPass" placeholder="પાસવર્ડ બનાવો" style="margin:0;">
+                        <input type="text" id="newSchoolName" placeholder="શાળાનું નામ" style="margin:0;">
+                        <button class="btn-green" style="margin:0; white-space:nowrap;" onclick="saveNewSchoolAccount()">➕ સેવ / અપડેટ</button>
+                    </div>
+                    <div id="managedSchoolsList" style="margin-top: 12px;"></div>
+                </div>
+
                 <!-- માત્ર એડમીન અનલોક થાય ત્યારે જ Backup, Restore અને All Clear દેખાશે -->
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f4f6f9; padding: 12px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #dcdde1;">
                     <div>
@@ -168,9 +221,28 @@
 
                 <label style="margin-top: 15px; display:block;"><b>વિદ્યાર્થીઓની વિગતો (Excel માંથી કોપી કરી પેસ્ટ કરો):</b></label>
                 <textarea id="stuDataRaw" rows="5" placeholder="રોલ નં \t નામ \t જીઆર નં \t જન્મ તારીખ \t માતાનું નામ \t આધાર આઈડી"></textarea>
+
+                <!-- નવું બટન: જાતિ અને કુમાર/કન્યા ડ્રોપ-ડાઉન એન્ટ્રી માટે -->
+                <div style="margin: 10px 0;">
+                    <button type="button" class="btn" style="background: linear-gradient(135deg, #2980b9, #1e3799); margin-top: 0;" onclick="toggleCasteGenderPanel()">
+                        👥 જાતિ (ST/SC/OBC/GEN) અને કુમાર/કન્યા એન્ટ્રી કરો
+                    </button>
+                </div>
+
+                <!-- જાતિ અને કુમાર/કન્યા પસંદગી પેનલ -->
+                <div id="casteGenderPanel" class="caste-gender-box" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                        <h4 id="cgPanelTitle" style="margin: 0; color: #0c2461;">જાતિ અને કુમાર/કન્યા પસંદગી</h4>
+                        <button type="button" class="btn-red" onclick="document.getElementById('casteGenderPanel').style.display='none'">✖ બંધ કરો</button>
+                    </div>
+                    <div id="casteGenderTableWrap"></div>
+                    <button type="button" class="btn" id="btnSaveCasteGender" style="background: #27ae60; margin-top: 12px;" onclick="submitCasteGenderData()">
+                        ✅ જાતિ અને કુમાર/કન્યા સેવ કરો (Submit)
+                    </button>
+                </div>
                 
                 <label style="margin-top: 15px; display:block;"><b>વિષયો અને મહત્તમ ગુણ (દરેક વિષય નવી લાઈનમાં: વિષય, ત્રિમાસિક, સત્ર૧, સ્વાધ્યયન૧, નવમાસિક, સત્ર૨, સ્વાધ્યયન૨):</b></label>
-                <p style="font-size: 13px; color: #555; margin: 0 0 5px 0;">દા.ત. ગુજરાતી,40,40,20,40,40,20</p>
+                <p style="font-size: 13px; color: #555; margin: 0 0 5px 0;">દા.ત. ગુજરાતી,40,40,20,40,40,20 (પ્રથમ સત્ર માટે: ગુજરાતી,40,40,20,0,0,0)</p>
                 <textarea id="subsConfigRaw" rows="5" placeholder="ગુજરાતી,40,40,20,40,40,20&#10;ગણિત,40,40,20,40,40,20"></textarea>
 
                 <label style="margin-top: 15px; display:block;"><b>વ્યક્તિત્વ વિકાસના મહત્તમ ગુણ (પ્રથમ સત્ર માટે સત્ર-૨ માં 0 રાખો):</b></label>
@@ -193,39 +265,61 @@
     <!-- પેજ ૧.૫: શિક્ષકો માટે માત્ર ધોરણ પસંદગી પેજ -->
     <div id="p1_5" class="page">
         <div style="background: #fff; padding: 20px; border: 1px solid #ddd; border-radius: 10px; text-align: center;">
-            <h3 style="color: #1e3799; margin-top: 0;">ગુણ એન્ટ્રી માટે તમારું ધોરણ પસંદ કરો:</h3>
-            <input type="hidden" id="std">
-            <div class="std-grid">
-                <div class="std-block" onclick="selectStandard('1', this)">ધોરણ ૧</div>
-                <div class="std-block" onclick="selectStandard('2', this)">ધોરણ ૨</div>
-                <div class="std-block" onclick="selectStandard('3', this)">ધોરણ ૩</div>
-                <div class="std-block" onclick="selectStandard('4', this)">ધોરણ ૪</div>
-                <div class="std-block" onclick="selectStandard('5', this)">ધોરણ ૫</div>
-                <div class="std-block" onclick="selectStandard('6A', this)">ધોરણ ૬-અ</div>
-                <div class="std-block" onclick="selectStandard('6B', this)">ધોરણ ૬-બ</div>
-                <div class="std-block" onclick="selectStandard('7A', this)">ધોરણ ૭-અ</div>
-                <div class="std-block" onclick="selectStandard('7B', this)">ધોરણ ૭-બ</div>
-                <div class="std-block" onclick="selectStandard('8A', this)">ધોરણ ૮-અ</div>
-                <div class="std-block" onclick="selectStandard('8B', this)">ધોરણ ૮-બ</div>
+            <div class="no-print">
+                <h3 style="color: #1e3799; margin-top: 0;">ગુણ એન્ટ્રી માટે તમારું ધોરણ પસંદ કરો:</h3>
+                <input type="hidden" id="std">
+                <div class="std-grid">
+                    <div class="std-block" onclick="selectStandard('1', this)">ધોરણ ૧</div>
+                    <div class="std-block" onclick="selectStandard('2', this)">ધોરણ ૨</div>
+                    <div class="std-block" onclick="selectStandard('3', this)">ધોરણ ૩</div>
+                    <div class="std-block" onclick="selectStandard('4', this)">ધોરણ ૪</div>
+                    <div class="std-block" onclick="selectStandard('5', this)">ધોરણ ૫</div>
+                    <div class="std-block" onclick="selectStandard('6A', this)">ધોરણ ૬-અ</div>
+                    <div class="std-block" onclick="selectStandard('6B', this)">ધોરણ ૬-બ</div>
+                    <div class="std-block" onclick="selectStandard('7A', this)">ધોરણ ૭-અ</div>
+                    <div class="std-block" onclick="selectStandard('7B', this)">ધોરણ ૭-બ</div>
+                    <div class="std-block" onclick="selectStandard('8A', this)">ધોરણ ૮-અ</div>
+                    <div class="std-block" onclick="selectStandard('8B', this)">ધોરણ ૮-બ</div>
+                </div>
+                <button class="btn" style="max-width: 300px; margin: 20px auto 0 auto;" onclick="goToMarkEntry()">ગુણ એન્ટ્રી શરૂ કરો ➔</button>
             </div>
-            <button class="btn" style="max-width: 300px; margin: 20px auto 0 auto;" onclick="goToMarkEntry()">ગુણ એન્ટ્રી શરૂ કરો ➔</button>
+
+            <!-- તારીજ પત્રક વિભાગ -->
+            <div class="tarij-wrapper">
+                <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                    <h3 style="color: #1e3799; margin: 0;">📊 ધોરણવાર અને જાતિવાર પરિણામ તારીજ પત્રક</h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn-green" id="btnLoadTarij" style="margin:0;" onclick="loadTarijSummary()">🔄 તારીજ અપડેટ / જુઓ</button>
+                        <button class="btn-print-entry" onclick="printTarijSheet()">🖨️ તારીજ પ્રિન્ટ કરો</button>
+                    </div>
+                </div>
+                <div id="tarijPrintArea">
+                    <div id="tarijPrintHeader" style="text-align: center; margin-bottom: 10px; display: none;">
+                        <h2 id="tarijSchTitle" style="margin: 0; color: #0c2461; font-size: 20px;"></h2>
+                        <p style="margin: 2px 0 0 0; font-weight: bold; color: #333; font-size: 15px;">ધોરણવાર અને જાતિવાર પરિણામ તારીજ પત્રક</p>
+                    </div>
+                    <div id="tarijTableContainer" class="tarij-table-scroll">
+                        <p style="color: #666; font-size: 14px; text-align: center;">તારીજ જોવા માટે ઉપરના <b>"🔄 તારીજ અપડેટ / જુઓ"</b> બટન પર ક્લિક કરો.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- પેજ ૨: ઓટો-સેવ માર્ક એન્ટ્રી પેજ -->
     <div id="p2" class="page">
-        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+        <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
             <button class="sub-btn" onclick="showPage('1_5')">⬅ ધોરણ પસંદગી પર જાઓ</button>
             <div id="activeStdBadge" style="background: #1e3799; color: white; padding: 8px 18px; border-radius: 8px; font-weight: bold; font-size: 18px;">
                 ધોરણ: -
             </div>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button class="btn-print-entry" onclick="printEntrySheet()">🖨️ Generate PDF / Print</button>
                 <button class="btn-excel" style="margin:0;" onclick="document.getElementById('excelImportInput').click()">📥 Import from Excel</button>
                 <input type="file" id="excelImportInput" style="display:none" accept=".xlsx, .xls" onchange="importFromExcel(event)">
             </div>
         </div>
-<div id="subButtons" class="no-print" style="text-align:center; margin: 10px 0;"></div>
+        <div id="subButtons" class="no-print" style="text-align:center; margin: 10px 0;"></div>
         <div id="entryArea"></div>
         <button class="btn no-print" onclick="goToDownload()" style="background:#27ae60; margin-top: 20px;">રિઝલ્ટ જનરેટ કરો ➔</button>
     </div>
@@ -253,7 +347,7 @@
             <h1>શાળાકીય સર્વગ્રાહી મૂલ્યાંકન</h1>
             <h2>જિલ્લા પંચાયત શિક્ષણ સમિતિ, સુરત</h2>
             <div id="h-sch"></div> 
-            <p><b>ડાયસ કોડ:</b> <span id="h-dice"></span> | <b>વર્ષ:</b> 2025-26</p>
+            <p><b>ડાયસ કોડ:</b> <span id="h-dice"></span> | <b>વર્ષ:</b> 2026-27</p>
         </div>
 
         <div class="info-grid">
@@ -297,10 +391,24 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
+    // ડિફોલ્ટ શાળા ID (આ એકાઉન્ટના એડમીન સેટઅપમાંથી નવી શાળા બનાવી શકાશે)
+    const DEFAULT_SUPER_SCHOOL_ID = "24220107503";
+
+    const DEFAULT_SCHOOL_ACCOUNTS = {
+        "24220107503": {
+            password: "7503@Vankaner",
+            storageKey: "default_school_data", // તમારો જૂનો બધો ડેટા આ કી પર સુરક્ષિત રહેશે
+            title: "પ્રાથમિક શાળા વાંકાનેર, તા. બારડોલી, જી. સુરત - પરિણામ",
+            defaultSchoolName: "પ્રાથમિક શાળા વાંકાનેર"
+        }
+    };
+
     const ALL_STANDARDS = ["1", "2", "3", "4", "5", "6A", "6B", "7A", "7B", "8A", "8B"];
     let baseStorageKey = "default_school_data";
+    let currentAccountInfo = null;
     let currentSubIdx = 0;
     let currentViewMode = 'sub'; // 'sub', 'pers', 'att'
+    let currentStdCasteGenderMap = {}; // વર્તમાન ધોરણનો જાતિ અને કુમાર/કન્યા ડેટા
     
     function getSelectedStd() {
         let sel = document.getElementById('stdSelect');
@@ -358,23 +466,200 @@
 
     let students = [], subjectsConfig = [], marksData = {}, ranks = {}, logoData = "", saraswatiData = "";
 
+    // Firestore અથવા ડિફોલ્ટ લિસ્ટમાંથી શાળાનું એકાઉન્ટ શોધવું
+    async function fetchSchoolAccount(schoolId) {
+        if (DEFAULT_SCHOOL_ACCOUNTS[schoolId]) {
+            return DEFAULT_SCHOOL_ACCOUNTS[schoolId];
+        }
+        try {
+            let doc = await db.collection("SchoolAccounts").doc(schoolId).get();
+            if (doc.exists) {
+                return doc.data();
+            }
+        } catch (e) {
+            console.log("Account fetch error:", e);
+        }
+        return null;
+    }
+
     window.onload = async function() {
+        let savedSchoolId = sessionStorage.getItem('loggedInSchoolId');
+        if (savedSchoolId) {
+            let account = await fetchSchoolAccount(savedSchoolId);
+            if (account) {
+                await initializeLoggedInSchool(savedSchoolId, account);
+                return;
+            }
+        }
+        showPage('_login');
+    };
+
+    async function loginSchool() {
+        let idInput = document.getElementById('loginSchoolId').value.trim();
+        let passInput = document.getElementById('loginPassword').value.trim();
+        if (!idInput || !passInput) {
+            alert("કૃપા કરીને શાળા ID અને પાસવર્ડ બંને નાખો!");
+            return;
+        }
+
+        let btn = document.getElementById('btnSchoolLogin');
+        btn.disabled = true;
+        btn.innerText = "ચકાસણી થઈ રહી છે... ⏳";
+
+        let account = await fetchSchoolAccount(idInput);
+        btn.disabled = false;
+        btn.innerText = "લોગીન કરો ➔";
+
+        if (!account || account.password !== passInput) {
+            alert("ખોટો શાળા ID અથવા પાસવર્ડ છે!");
+            return;
+        }
+
+        sessionStorage.setItem('loggedInSchoolId', idInput);
+        await initializeLoggedInSchool(idInput, account);
+    }
+
+    function logoutSchool() {
+        sessionStorage.removeItem('loggedInSchoolId');
+        currentAccountInfo = null;
+        document.getElementById('topNavBar').style.display = 'none';
+        document.getElementById('headerSchoolTitle').innerText = "શાળાકીય પરિણામ પોર્ટલ - લોગીન કરો";
+        document.getElementById('loginSchoolId').value = '';
+        document.getElementById('loginPassword').value = '';
+        students = [];
+        marksData = {};
+        currentStdCasteGenderMap = {};
+        showPage('_login');
+    }
+
+    async function initializeLoggedInSchool(schoolId, account) {
+        currentAccountInfo = account;
+        baseStorageKey = account.storageKey || ("school_" + schoolId);
+
+        document.getElementById('topNavBar').style.display = 'flex';
+        document.getElementById('loggedSchoolBadge').innerText = "🏫 શાળા ID: " + schoolId;
+        document.getElementById('headerSchoolTitle').innerText = account.title || ((account.defaultSchoolName || schoolId) + " - પરિણામ");
+
+        let superBox = document.getElementById('superAdminSchoolManager');
+        if (schoolId === DEFAULT_SUPER_SCHOOL_ID) {
+            superBox.style.display = 'block';
+            await renderManagedSchoolsList();
+        } else {
+            superBox.style.display = 'none';
+        }
+
         let schEl = document.getElementById('sch');
-        if(schEl && !schEl.value) schEl.value = "પ્રાથમિક શાળા વાંકાનેર";
-        
+        if (schEl) schEl.value = account.defaultSchoolName || "";
+        let diceEl = document.getElementById('schDice');
+        if (diceEl && !diceEl.value) diceEl.value = schoolId;
+
         await loadDataForCurrentStdFromCloud();
-        
+
         try {
             let doc = await db.collection("SchoolData").doc(baseStorageKey + "_PIN").get();
             let savedPin = doc.exists ? doc.data().pin : localStorage.getItem('appPin_' + baseStorageKey);
             if(!savedPin) {
                 document.getElementById('adminEditableContent').style.display = 'block';
                 document.getElementById('adminPasswordBox').style.display = 'none';
+            } else {
+                document.getElementById('adminEditableContent').style.display = 'none';
+                document.getElementById('adminPasswordBox').style.display = 'block';
             }
         } catch(e) { console.log(e); }
-        
-        showPage(1);
-    };
+
+        showPage('1_5');
+    }
+
+    // ડિફોલ્ટ શાળાના એડમીન દ્વારા નવી શાળા ઉમેરવા / પાસવર્ડ બદલવા માટે
+    async function saveNewSchoolAccount() {
+        let loggedId = sessionStorage.getItem('loggedInSchoolId');
+        if (loggedId !== DEFAULT_SUPER_SCHOOL_ID) return alert("આ સુવિધા માત્ર ડિફોલ્ટ શાળાના એડમીન માટે છે!");
+
+        let sId = document.getElementById('newSchoolId').value.trim();
+        let sPass = document.getElementById('newSchoolPass').value.trim();
+        let sName = document.getElementById('newSchoolName').value.trim();
+
+        if (!sId || !sPass || !sName) {
+            alert("કૃપા કરીને શાળા ID, પાસવર્ડ અને શાળાનું નામ ત્રણેય વિગતો ભરો!");
+            return;
+        }
+        if (sId === DEFAULT_SUPER_SCHOOL_ID) {
+            alert("ડિફોલ્ટ શાળાનો ID અહીંથી બદલી શકાશે નહીં.");
+            return;
+        }
+
+        let payload = {
+            schoolId: sId,
+            password: sPass,
+            storageKey: "school_" + sId,
+            defaultSchoolName: sName,
+            title: sName + " - પરિણામ",
+            updatedAt: new Date().toISOString()
+        };
+
+        try {
+            await db.collection("SchoolAccounts").doc(sId).set(payload);
+            document.getElementById('newSchoolId').value = '';
+            document.getElementById('newSchoolPass').value = '';
+            document.getElementById('newSchoolName').value = '';
+            alert(`શાળા "${sName}" (ID: ${sId}) સફળતાપૂર્વક સેવ થઈ ગઈ છે! ✅`);
+            await renderManagedSchoolsList();
+        } catch (e) {
+            alert("શાળા સેવ કરવામાં ભૂલ આવી: " + e.message);
+        }
+    }
+
+    async function renderManagedSchoolsList() {
+        let listDiv = document.getElementById('managedSchoolsList');
+        if (!listDiv) return;
+        try {
+            let snap = await db.collection("SchoolAccounts").get();
+            if (snap.empty) {
+                listDiv.innerHTML = `<p style="font-size:14px; color:#555; margin:5px 0;">હજુ સુધી કોઈ નવી શાળા ઉમેરવામાં આવી નથી.</p>`;
+                return;
+            }
+            let h = `<table>
+                        <tr>
+                            <th>શાળા ID</th>
+                            <th>શાળાનું નામ</th>
+                            <th>પાસવર્ડ</th>
+                            <th>કાર્યવાહી</th>
+                        </tr>`;
+            snap.forEach(doc => {
+                let d = doc.data();
+                h += `<tr>
+                        <td><b>${doc.id}</b></td>
+                        <td style="text-align:left;">${d.defaultSchoolName || '-'}</td>
+                        <td>${d.password || '-'}</td>
+                        <td>
+                            <button class="sub-btn" style="padding:4px 10px; font-size:13px;" onclick="editSchoolAccount('${doc.id}', '${(d.password||'').replace(/'/g, "\\'")}', '${(d.defaultSchoolName||'').replace(/'/g, "\\'")}')">✏️ સુધારો</button>
+                            <button class="btn-red" style="padding:4px 10px; font-size:13px;" onclick="deleteSchoolAccount('${doc.id}')">🗑️ દૂર કરો</button>
+                        </td>
+                      </tr>`;
+            });
+            listDiv.innerHTML = h + `</table>`;
+        } catch (e) {
+            listDiv.innerHTML = `<p style="color:red; font-size:13px;">યાદી લોડ કરવામાં ભૂલ: ${e.message}</p>`;
+        }
+    }
+
+    function editSchoolAccount(sId, sPass, sName) {
+        document.getElementById('newSchoolId').value = sId;
+        document.getElementById('newSchoolPass').value = sPass;
+        document.getElementById('newSchoolName').value = sName;
+        document.getElementById('newSchoolPass').focus();
+    }
+
+    async function deleteSchoolAccount(sId) {
+        if (!confirm(`શું તમે ખરેખર શાળા ID "${sId}" નું લોગીન એકાઉન્ટ દૂર કરવા માંગો છો?`)) return;
+        try {
+            await db.collection("SchoolAccounts").doc(sId).delete();
+            alert("શાળા એકાઉન્ટ દૂર કરવામાં આવ્યું છે.");
+            await renderManagedSchoolsList();
+        } catch (e) {
+            alert("ભૂલ: " + e.message);
+        }
+    }
 
     async function unlockAdminSetup() {
         let enteredPin = document.getElementById('adminPinInput').value;
@@ -418,17 +703,20 @@
     }
 
     async function onStdDropdownChange() {
+        document.getElementById('casteGenderPanel').style.display = 'none';
         await loadDataForCurrentStdFromCloud();
     }
 
     async function loadDataForCurrentStdFromCloud() {
+        let savedSchoolId = sessionStorage.getItem('loggedInSchoolId');
+        let account = currentAccountInfo || {};
         let currentStorageKey = baseStorageKey + "_Std_" + getSelectedStd();
         try {
             let doc = await db.collection("SchoolData").doc(currentStorageKey).get();
             if (doc.exists) {
                 let data = doc.data();
-                document.getElementById('sch').value = data.sch || "પ્રાથમિક શાળા વાંકાનેર";
-                document.getElementById('schDice').value = data.schDice || "";
+                document.getElementById('sch').value = data.sch || account.defaultSchoolName || "";
+                document.getElementById('schDice').value = data.schDice || savedSchoolId || "";
                 document.getElementById('rDate').value = data.rDate || "";
                 document.getElementById('stuDataRaw').value = data.stuDataRaw || "";
                 document.getElementById('subsConfigRaw').value = data.subsConfigRaw || "";
@@ -436,17 +724,140 @@
                 document.getElementById('persMax2').value = (data.persMax2 !== undefined && data.persMax2 !== '') ? data.persMax2 : "400";
                 logoData = data.logoData || "";
                 saraswatiData = data.saraswatiData || "";
+                currentStdCasteGenderMap = data.casteGenderMap || {};
             } else {
-                ['schDice', 'rDate', 'stuDataRaw', 'subsConfigRaw'].forEach(id => {
+                document.getElementById('sch').value = account.defaultSchoolName || "";
+                document.getElementById('schDice').value = savedSchoolId || "";
+                ['rDate', 'stuDataRaw', 'subsConfigRaw'].forEach(id => {
                     let el = document.getElementById(id);
                     if(el) el.value = "";
                 });
                 document.getElementById('persMax1').value = "400";
                 document.getElementById('persMax2').value = "400";
                 logoData = ""; saraswatiData = "";
+                currentStdCasteGenderMap = {};
             }
         } catch(e) {
             console.log("Cloud load error:", e);
+        }
+    }
+
+    // જાતિ અને કુમાર/કન્યા ડ્રોપ-ડાઉન પેનલ ખોલવી
+    function toggleCasteGenderPanel() {
+        const panel = document.getElementById('casteGenderPanel');
+        if (panel.style.display === 'block') {
+            panel.style.display = 'none';
+            return;
+        }
+
+        const raw = document.getElementById('stuDataRaw').value;
+        const stuList = parseStudentsFromText(raw);
+        if (stuList.length === 0) {
+            alert("પહેલા ઉપરના બોક્સમાં વિદ્યાર્થીઓની વિગતો પેસ્ટ કરો!");
+            return;
+        }
+
+        const stdCode = getSelectedStd();
+        document.getElementById('cgPanelTitle').innerText = `📋 ${getStdDisplayName(stdCode)} — જાતિ અને કુમાર/કન્યા પસંદગી`;
+
+        let h = `<table>
+                    <tr>
+                        <th style="width:70px;">ક્રમ</th>
+                        <th>વિદ્યાર્થીનું નામ</th>
+                        <th style="width:140px;">જાતિ</th>
+                        <th style="width:150px;">કુમાર / કન્યા</th>
+                    </tr>`;
+
+        stuList.forEach((stu, i) => {
+            let saved = currentStdCasteGenderMap[i] || {};
+            let casteVal = saved.caste || "ST";
+            let genderVal = saved.gender || "કુમાર";
+
+            h += `<tr>
+                    <td><b>${stu.roll || (i + 1)}</b></td>
+                    <td style="text-align:left; font-weight:600;">${stu.name}</td>
+                    <td>
+                        <select id="cg_caste_${i}">
+                            <option value="ST" ${casteVal === 'ST' ? 'selected' : ''}>ST</option>
+                            <option value="SC" ${casteVal === 'SC' ? 'selected' : ''}>SC</option>
+                            <option value="OBC" ${casteVal === 'OBC' ? 'selected' : ''}>OBC</option>
+                            <option value="GEN" ${casteVal === 'GEN' ? 'selected' : ''}>GEN</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select id="cg_gender_${i}">
+                            <option value="કુમાર" ${genderVal === 'કુમાર' ? 'selected' : ''}>કુમાર</option>
+                            <option value="કન્યા" ${genderVal === 'કન્યા' ? 'selected' : ''}>કન્યા</option>
+                        </select>
+                    </td>
+                  </tr>`;
+        });
+
+        document.getElementById('casteGenderTableWrap').innerHTML = h + `</table>`;
+        panel.style.display = 'block';
+    }
+
+    function collectCasteGenderFromUI() {
+        const raw = document.getElementById('stuDataRaw').value;
+        const stuList = parseStudentsFromText(raw);
+        let map = Object.assign({}, currentStdCasteGenderMap);
+
+        stuList.forEach((stu, i) => {
+            let cEl = document.getElementById(`cg_caste_${i}`);
+            let gEl = document.getElementById(`cg_gender_${i}`);
+            if (cEl && gEl) {
+                map[i] = {
+                    caste: cEl.value,
+                    gender: gEl.value
+                };
+            } else if (!map[i]) {
+                map[i] = {
+                    caste: "ST",
+                    gender: "કુમાર"
+                };
+            }
+        });
+        currentStdCasteGenderMap = map;
+        return map;
+    }
+
+    async function submitCasteGenderData() {
+        const raw = document.getElementById('stuDataRaw').value;
+        if (!raw || raw.trim() === '') {
+            alert("પહેલા વિદ્યાર્થીઓની વિગતો પેસ્ટ કરો!");
+            return;
+        }
+
+        const btn = document.getElementById('btnSaveCasteGender');
+        btn.disabled = true;
+        btn.innerText = "સેવ થઈ રહ્યું છે... ⏳";
+
+        let cgMap = collectCasteGenderFromUI();
+        let currentStorageKey = baseStorageKey + "_Std_" + getSelectedStd();
+        let p2InputVal = document.getElementById('persMax2').value;
+
+        let payload = {
+            sch: document.getElementById('sch').value,
+            schDice: document.getElementById('schDice').value,
+            rDate: document.getElementById('rDate').value,
+            stuDataRaw: raw,
+            subsConfigRaw: document.getElementById('subsConfigRaw').value,
+            persMax1: document.getElementById('persMax1').value,
+            persMax2: p2InputVal !== '' ? p2InputVal : "400",
+            logoData: logoData,
+            saraswatiData: saraswatiData,
+            casteGenderMap: cgMap
+        };
+
+        try {
+            await db.collection("SchoolData").doc(currentStorageKey).set(payload, { merge: true });
+            alert(`${getStdDisplayName(getSelectedStd())} ના વિદ્યાર્થીઓની જાતિ અને કુમાર/કન્યા વિગતો સફળતાપૂર્વક સેવ થઈ ગઈ છે! ✅`);
+            document.getElementById('casteGenderPanel').style.display = 'none';
+        } catch (e) {
+            alert("સેવ કરવામાં ભૂલ આવી: " + e.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "✅ જાતિ અને કુમાર/કન્યા સેવ કરો (Submit)";
         }
     }
 
@@ -458,6 +869,7 @@
         const subRaw = document.getElementById('subsConfigRaw').value;
         if(!raw || !subRaw) return alert("કૃપા કરીને વિદ્યાર્થીઓની વિગતો અને વિષયોની ગોઠવણી ભરો!");
 
+        let cgMap = collectCasteGenderFromUI();
         let currentStorageKey = baseStorageKey + "_Std_" + getSelectedStd();
         let p2InputVal = document.getElementById('persMax2').value;
         let payload = {
@@ -469,7 +881,8 @@
             persMax1: document.getElementById('persMax1').value,
             persMax2: p2InputVal !== '' ? p2InputVal : "400",
             logoData: logoData,
-            saraswatiData: saraswatiData
+            saraswatiData: saraswatiData,
+            casteGenderMap: cgMap
         };
 
         try {
@@ -480,6 +893,7 @@
             document.getElementById('adminEditableContent').style.display = 'none';
             document.getElementById('adminPasswordBox').style.display = 'block';
             document.getElementById('adminPinInput').value = '';
+            document.getElementById('casteGenderPanel').style.display = 'none';
             
             alert("ડેટા સફળતાપૂર્વક ક્લાઉડ પર સેવ અને લોક થઈ ગયો છે! ☁️🔒");
             showPage('1_5');
@@ -496,21 +910,233 @@
         }
     }
 
-    function parseSubjectsConfig() {
-        const subRaw = document.getElementById('subsConfigRaw').value;
+    function parseSubjectsConfigFromText(subRaw) {
         if(!subRaw) return [];
         let lines = subRaw.split('\n').filter(l => l.trim() !== '');
         let configs = [];
         lines.forEach(line => {
             let parts = line.split(',').map(x => x.trim());
-            if(parts.length >= 7) {
+            if(parts.length >= 4) {
                 configs.push({
                     name: parts[0],
-                    maxes: [Number(parts[1]), Number(parts[2]), Number(parts[3]), Number(parts[4]), Number(parts[5]), Number(parts[6])]
+                    maxes: [
+                        Number(parts[1]) || 0,
+                        Number(parts[2]) || 0,
+                        Number(parts[3]) || 0,
+                        Number(parts[4]) || 0,
+                        Number(parts[5]) || 0,
+                        Number(parts[6]) || 0
+                    ]
                 });
             }
         });
         return configs;
+    }
+
+    function parseSubjectsConfig() {
+        return parseSubjectsConfigFromText(document.getElementById('subsConfigRaw').value);
+    }
+
+    function parseStudentsFromText(raw) {
+        if (!raw) return [];
+        return raw.split('\n').filter(l => l.trim() !== '').map(l => {
+            const p = l.split('\t');
+            return {
+                roll: (p[0]||'-').trim(),
+                name: (p[1]||'').trim(),
+                gr: (p[2]||'-').trim(),
+                dob: (p[3]||'-').trim(),
+                mname: (p[4]||'-').trim(),
+                aadhaar: (p[5]||'-').trim()
+            };
+        });
+    }
+
+    function normalizeCaste(val) {
+        let s = String(val || '').trim().toUpperCase();
+        if (s === 'SC') return 'SC';
+        if (s === 'ST') return 'ST';
+        if (s === 'OBC') return 'OBC';
+        if (s === 'GEN') return 'GEN';
+        return 'ST';
+    }
+
+    function normalizeGender(val) {
+        let s = String(val || '').trim();
+        if (s === 'કન્યા' || s.toUpperCase() === 'F' || s.toUpperCase() === 'G') {
+            return 'G';
+        }
+        return 'B';
+    }
+
+    // ધોરણ પસંદગી પેજ પર તારીજ (Abstract) ગણતરી અને ડિસ્પ્લે
+    async function loadTarijSummary() {
+        const container = document.getElementById('tarijTableContainer');
+        const btn = document.getElementById('btnLoadTarij');
+        if (!container) return;
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerText = "ગણતરી થઈ રહી છે... ⏳";
+        }
+        container.innerHTML = `<p style="text-align:center; color:#1e3799;">બધા ધોરણોની તારીજ તૈયાર થઈ રહી છે...</p>`;
+
+        const CASTES = ["SC", "ST", "OBC", "GEN"];
+        const GRADES = ["A", "B", "C", "D", "E"];
+
+        function createEmptyBucket() {
+            let b = { totalB: 0, totalG: 0 };
+            GRADES.forEach(g => { b[g + "_B"] = 0; b[g + "_G"] = 0; });
+            return b;
+        }
+
+        let grandTotals = { totalB: 0, totalG: 0 };
+        GRADES.forEach(g => { grandTotals[g + "_B"] = 0; grandTotals[g + "_G"] = 0; });
+
+        let schoolTitleText = (currentAccountInfo && currentAccountInfo.defaultSchoolName) ? currentAccountInfo.defaultSchoolName : "";
+        let rowsHtml = "";
+        let activeStdCount = 0;
+
+        try {
+            for (let stdCode of ALL_STANDARDS) {
+                let stdKey = baseStorageKey + "_Std_" + stdCode;
+                let setupDoc = await db.collection("SchoolData").doc(stdKey).get();
+                if (!setupDoc.exists) continue;
+
+                let sData = setupDoc.data();
+                if (!sData.stuDataRaw || !sData.subsConfigRaw) continue;
+                if (!schoolTitleText && sData.sch) schoolTitleText = sData.sch;
+
+                let stdStudents = parseStudentsFromText(sData.stuDataRaw);
+                let stdSubs = parseSubjectsConfigFromText(sData.subsConfigRaw);
+                if (stdStudents.length === 0 || stdSubs.length === 0) continue;
+
+                let cgMap = sData.casteGenderMap || {};
+                let marksDoc = await db.collection("SchoolMarks").doc(stdKey).get();
+                let stdMarks = marksDoc.exists ? (marksDoc.data() || {}) : {};
+
+                let p1Max = (sData.persMax1 !== '' && sData.persMax1 !== undefined && sData.persMax1 !== null) ? Number(sData.persMax1) : 400;
+                let p2Max = (sData.persMax2 !== '' && sData.persMax2 !== undefined && sData.persMax2 !== null) ? Number(sData.persMax2) : 400;
+
+                let casteBuckets = {};
+                CASTES.forEach(c => casteBuckets[c] = createEmptyBucket());
+
+                stdStudents.forEach((stu, idx) => {
+                    let grandObt = 0;
+                    let grandMax = 0;
+
+                    stdSubs.forEach((sub, si) => {
+                        let sMax = sub.maxes.reduce((a, b) => a + b, 0);
+                        let sObt = [1, 2, 3, 4, 5, 6].reduce((acc, f) => acc + Number(stdMarks[`m_${idx}_${si}_${f}`] || 0), 0);
+                        grandMax += sMax;
+                        grandObt += sObt;
+                    });
+
+                    let p1Val = Number(stdMarks['p1_' + idx] || 0);
+                    let p2Val = Number(stdMarks['p2_' + idx] || 0);
+                    if (p2Max === 0) {
+                        grandMax += p1Max;
+                        grandObt += p1Val;
+                    } else {
+                        grandMax += (p1Max + p2Max) / 2;
+                        grandObt += (p1Val + p2Val) / 2;
+                    }
+
+                    let pct = grandMax > 0 ? (grandObt / grandMax) * 100 : 0;
+                    let grd = getGFromPercentage(pct);
+
+                    let stuCG = cgMap[idx] || {};
+                    let cKey = normalizeCaste(stuCG.caste);
+                    let gKey = normalizeGender(stuCG.gender);
+
+                    casteBuckets[cKey][grd + "_" + gKey]++;
+                    casteBuckets[cKey]["total" + gKey]++;
+
+                    grandTotals[grd + "_" + gKey]++;
+                    grandTotals["total" + gKey]++;
+                });
+
+                activeStdCount++;
+                let stdName = getStdDisplayName(stdCode);
+
+                CASTES.forEach((cName, cIdx) => {
+                    let b = casteBuckets[cName];
+                    rowsHtml += `<tr>`;
+                    if (cIdx === 0) {
+                        rowsHtml += `<td rowspan="4" class="tarij-std-cell">${stdName}</td>`;
+                    }
+                    rowsHtml += `<td><b>${cName}</b></td>`;
+
+                    GRADES.forEach(g => {
+                        let gb = b[g + "_B"];
+                        let gg = b[g + "_G"];
+                        rowsHtml += `<td>${gb}</td><td>${gg}</td><td class="tarij-tot-col">${gb + gg}</td>`;
+                    });
+
+                    rowsHtml += `<td><b>${b.totalB}</b></td><td><b>${b.totalG}</b></td><td class="tarij-tot-col"><b>${b.totalB + b.totalG}</b></td>`;
+                    rowsHtml += `</tr>`;
+                });
+            }
+
+            if (activeStdCount === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#666;">હજુ સુધી કોઈ ધોરણનો ડેટા એડમીન સેટઅપમાં ઉમેરવામાં આવ્યો નથી.</p>`;
+            } else {
+                let schTitleEl = document.getElementById('tarijSchTitle');
+                if (schTitleEl) schTitleEl.innerText = schoolTitleText || "શાળાકીય પરિણામ તારીજ";
+
+                let tableHtml = `<table class="tarij-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="min-width:75px;">ધોરણ</th>
+                            <th rowspan="2" style="min-width:50px;">જાતિ</th>
+                            <th colspan="3">ગ્રેડ A</th>
+                            <th colspan="3">ગ્રેડ B</th>
+                            <th colspan="3">ગ્રેડ C</th>
+                            <th colspan="3">ગ્રેડ D</th>
+                            <th colspan="3">ગ્રેડ E</th>
+                            <th colspan="3">એકંદરી કુલ</th>
+                        </tr>
+                        <tr>
+                            <th>કુમાર</th><th>કન્યા</th><th>કુલ</th>
+                            <th>કુમાર</th><th>કન્યા</th><th>કુલ</th>
+                            <th>કુમાર</th><th>કન્યા</th><th>કુલ</th>
+                            <th>કુમાર</th><th>કન્યા</th><th>કુલ</th>
+                            <th>કુમાર</th><th>કન્યા</th><th>કુલ</th>
+                            <th>કુમાર</th><th>કન્યા</th><th>કુલ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                        <tr class="tarij-grand-row">
+                            <td colspan="2">કુલ સરવાળો</td>`;
+
+                GRADES.forEach(g => {
+                    let gb = grandTotals[g + "_B"];
+                    let gg = grandTotals[g + "_G"];
+                    tableHtml += `<td>${gb}</td><td>${gg}</td><td>${gb + gg}</td>`;
+                });
+                tableHtml += `<td>${grandTotals.totalB}</td><td>${grandTotals.totalG}</td><td>${grandTotals.totalB + grandTotals.totalG}</td>`;
+                tableHtml += `</tr></tbody></table>`;
+
+                container.innerHTML = tableHtml;
+            }
+        } catch (err) {
+            container.innerHTML = `<p style="color:red; text-align:center;">તારીજ લોડ કરવામાં ભૂલ: ${err.message}</p>`;
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "🔄 તારીજ અપડેટ / જુઓ";
+            }
+        }
+    }
+
+    function printTarijSheet() {
+        let hdr = document.getElementById('tarijPrintHeader');
+        if (hdr) hdr.style.display = 'block';
+        document.body.classList.add('printing-tarij');
+        window.print();
+        document.body.classList.remove('printing-tarij');
+        if (hdr) hdr.style.display = 'none';
     }
 
     async function goToMarkEntry() {
@@ -531,10 +1157,7 @@
         
         if(!raw || subjectsConfig.length === 0) return alert("આ ધોરણ માટે એડમીન દ્વારા હજુ સુધી ડેટા નાખવામાં આવ્યો નથી!");
 
-        students = raw.split('\n').filter(l => l.trim() !== '').map(l => {
-            const p = l.split('\t');
-            return { roll: p[0]||'-', name: p[1]||'', gr: p[2]||'-', dob: p[3]||'-', mname: p[4]||'-', aadhaar: p[5]||'-' };
-        });
+        students = parseStudentsFromText(raw);
 
         let btns = '';
         subjectsConfig.forEach((s, i) => btns += `<button class="sub-btn" onclick="loadSub(${i})">${s.name}</button>`);
@@ -574,7 +1197,6 @@
         }
     }
 
-    // દરેક વિદ્યાર્થીનું ટોટલ અને ગ્રેડ લાઈવ અપડેટ કરવા માટે
     function updateLiveRowStats() {
         if (currentViewMode === 'sub') {
             let sub = subjectsConfig[currentSubIdx];
@@ -607,15 +1229,17 @@
         }
     }
 
-  // ગુણ એન્ટ્રી પેજ પરના હાલના વિષયની PDF / Print કાઢવા માટે
     function printEntrySheet() {
         window.print();
     }
 
     function showPage(n) {
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        if(n === '1_5') {
+        if(n === '_login') {
+            document.getElementById('p_login').classList.add('active');
+        } else if(n === '1_5') {
             document.getElementById('p1_5').classList.add('active');
+            loadTarijSummary();
         } else {
             document.getElementById('p' + n).classList.add('active');
         }
@@ -857,19 +1481,119 @@
         btn.innerText = "📥 Download All PDFs";
     }
 
+    // રંગીન, 90-ડિગ્રી પેટા-કોલમ અને પત્રક C મુજબ A4 ફિટ-ટુ-પેજ Excel Export
     function exportToExcel() {
         if (students.length === 0) return alert("ડેટા નથી!");
         let currentStorageKey = getActiveStorageKey();
         let globalDays = localStorage.getItem('totalDaysGlobal_' + currentStorageKey) || 0;
+        let schName = document.getElementById('sch').value || "પ્રાથમિક શાળા";
+        let stdTitle = getStdDisplayName(getSelectedStd());
 
-        let excelData = [];
-        let header = ["રોલ નં", "નામ", "જીઆર નં"];
-        subjectsConfig.forEach(s => {
-            header.push(`${s.name}-ત્રિ`, `${s.name}-સ૧`, `${s.name}-સ્વ૧`, `${s.name}-નવ`, `${s.name}-સ૨`, `${s.name}-સ્વ૨`, `${s.name}-કુલ`, `${s.name}-ગ્રેડ`);
+        // જે-તે ધોરણના કુલ મહત્તમ ગુણ (કેટલામાંથી) ની ગણતરી
+        let totalSubMaxForHeader = subjectsConfig.reduce((sum, sub) => sum + sub.maxes.reduce((a, b) => a + b, 0), 0);
+        let pStatsSample = getPersonalityStats(0);
+        let grandTotalMaxForHeader = totalSubMaxForHeader + pStatsSample.max;
+
+        const subjectThemes = [
+            { hdr: "1E3799", cell: "EEF2FF", tot: "DBE4FF" }, // વાદળી
+            { hdr: "1B5E20", cell: "E8F5E9", tot: "C8E6C9" }, // લીલો
+            { hdr: "4A148C", cell: "F3E5F5", tot: "E1BEE7" }, // જાંબલી
+            { hdr: "006064", cell: "E0F7FA", tot: "B2EBF2" }, // મોરપીંછ
+            { hdr: "BF360C", cell: "FBE9E7", tot: "FFCCBC" }, // કેસરી-લાલ
+            { hdr: "3E2723", cell: "EFEBE9", tot: "D7CCC8" }, // કોફી
+            { hdr: "880E4F", cell: "FCE4EC", tot: "F8BBD0" }, // ગુલાબી
+            { hdr: "263238", cell: "ECEFF1", tot: "CFD8DC" }  // સ્લેટ
+        ];
+
+        function getGradeCellStyle(grade) {
+            const map = {
+                "A": { bg: "1B5E20", fg: "FFFFFF" },
+                "B": { bg: "0D47A1", fg: "FFFFFF" },
+                "C": { bg: "FFF59D", fg: "000000" },
+                "D": { bg: "FFE0B2", fg: "E65100" },
+                "E": { bg: "FFCDD2", fg: "B71C1C" }
+            };
+            return map[grade] || { bg: "F5F5F5", fg: "000000" };
+        }
+
+        const thinBorder = {
+            top: { style: "thin", color: { rgb: "7F8C8D" } },
+            bottom: { style: "thin", color: { rgb: "7F8C8D" } },
+            left: { style: "thin", color: { rgb: "7F8C8D" } },
+            right: { style: "thin", color: { rgb: "7F8C8D" } }
+        };
+
+        // Row 2 (મુખ્ય હેડર: વિષયનું નામ) અને Row 3 (પેટા કોલમ: ત્રિમાસિક, સત્ર ૧, ...)
+        let mainHeaderRow = ["રોલ નં", "નામ", "જીઆર નં"];
+        let subHeaderRow  = ["", "", ""];
+        let colMeta = [
+            { type: "base" },
+            { type: "base_name" },
+            { type: "base" }
+        ];
+        let merges = [];
+
+        subjectsConfig.forEach((s, si) => {
+            let startCol = mainHeaderRow.length;
+            mainHeaderRow.push(s.name, "", "", "", "", "", "", "");
+            subHeaderRow.push("ત્રિમાસિક", "સત્ર ૧", "સ્વઅધ્યયન ૧", "નવમાસિક", "સત્ર ૨", "સ્વઅધ્યયન ૨", "કુલ", "ગ્રેડ");
+            
+            // વિષયનું નામ ૮ પેટા કોલમ પર મર્જ (Row index 2)
+            merges.push({ s: { r: 2, c: startCol }, e: { r: 2, c: startCol + 7 } });
+
+            for (let k = 0; k < 6; k++) colMeta.push({ type: "sub", subIdx: si });
+            colMeta.push({ type: "sub_tot", subIdx: si });
+            colMeta.push({ type: "grade", subIdx: si });
         });
-        header.push("હાજર દિવસો", "કુલ દિવસો", "હાજરી %", "વ્યક્તિત્વ સ૧", "વ્યક્તિત્વ સ૨", "વ્યક્તિત્વ અંતિમ", "કુલ ગુણ", "ટકાવારી", "ગ્રેડ", "ક્રમ");
-        excelData.push(header);
 
+        // હાજરી વિભાગ
+        let attStartCol = mainHeaderRow.length;
+        mainHeaderRow.push("હાજરી", "", "");
+        subHeaderRow.push("હાજર દિવસો", "કુલ દિવસો", "હાજરી %");
+        merges.push({ s: { r: 2, c: attStartCol }, e: { r: 2, c: attStartCol + 2 } });
+        colMeta.push({ type: "att" }, { type: "att" }, { type: "att_tot" });
+
+        // વ્યક્તિત્વ વિકાસ વિભાગ
+        let persStartCol = mainHeaderRow.length;
+        mainHeaderRow.push("વ્યક્તિત્વ વિકાસ", "", "");
+        subHeaderRow.push("સત્ર ૧", "સત્ર ૨", "અંતિમ");
+        merges.push({ s: { r: 2, c: persStartCol }, e: { r: 2, c: persStartCol + 2 } });
+        colMeta.push({ type: "pers" }, { type: "pers" }, { type: "pers_tot" });
+
+        // એકંદર પરિણામ વિભાગ (પ્રથમ પેટા કોલમમાં જે-તે ધોરણના કુલ કેટલામાંથી તે આપોઆપ લખાઈને આવશે)
+        let finalStartCol = mainHeaderRow.length;
+        mainHeaderRow.push("એકંદર પરિણામ", "", "", "");
+        subHeaderRow.push(`કુલ ગુણ (${grandTotalMaxForHeader})`, "ટકાવારી", "ગ્રેડ", "ક્રમ");
+        merges.push({ s: { r: 2, c: finalStartCol }, e: { r: 2, c: finalStartCol + 3 } });
+        colMeta.push({ type: "final_tot" }, { type: "final_per" }, { type: "grade" }, { type: "rank" });
+
+        let totalCols = mainHeaderRow.length;
+
+        // Row 0 (શાળાનું નામ) અને Row 1 (પત્રક C) મર્જ + પ્રથમ 3 કોલમ ઉભી મર્જ (Row 2-3)
+        merges.unshift(
+            { s: { r: 0, c: 0 }, e: { r: 0, c: totalCols - 1 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: totalCols - 1 } },
+            { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } },
+            { s: { r: 2, c: 1 }, e: { r: 3, c: 1 } },
+            { s: { r: 2, c: 2 }, e: { r: 3, c: 2 } }
+        );
+
+        let aoa = [];
+        // Row 0: સૌથી ઉપર પ્રથમ રો — શાળાનું નામ
+        let row0 = new Array(totalCols).fill("");
+        row0[0] = schName;
+        aoa.push(row0);
+
+        // Row 1: બીજી રો — પત્રક C
+        let row1 = new Array(totalCols).fill("");
+        row1[0] = `પત્રક C — ${stdTitle} પરિણામ પત્રક (વર્ષ: 2026-27)`;
+        aoa.push(row1);
+
+        // Row 2 અને Row 3: મુખ્ય અને પેટા હેડર
+        aoa.push(mainHeaderRow);
+        aoa.push(subHeaderRow);
+
+        // Row 4+: વિદ્યાર્થીઓનો ડેટા
         students.forEach((stu, i) => {
             let row = [stu.roll, stu.name, stu.gr];
             let subTotalSum = 0;
@@ -883,7 +1607,7 @@
                 row.push(...marks, total, getGFromPercentage(subMax > 0 ? (total/subMax)*100 : 0));
             });
             let pDay = Number(marksData['pDay_'+i]||0);
-            let attPer = globalDays > 0 ? ((pDay/globalDays)*100).toFixed(2) : 0;
+            let attPer = globalDays > 0 ? ((pDay/globalDays)*100).toFixed(2) : "0.00";
             let p1 = Number(marksData['p1_'+i]||0);
             let p2 = Number(marksData['p2_'+i]||0);
             let pStats = getPersonalityStats(i);
@@ -892,17 +1616,153 @@
             let finalTotal = subTotalSum + pStats.obt;
             let finalPr = finalMax > 0 ? ((finalTotal / finalMax) * 100).toFixed(2) : "0.00";
             
-            row.push(pDay, globalDays, attPer+"%", p1, p2, pStats.obt, finalTotal, finalPr+"%", getGFromPercentage(finalPr), ranks[i] || "-");
-            excelData.push(row);
+            row.push(pDay, Number(globalDays), attPer+"%", p1, p2, pStats.obt, finalTotal, finalPr+"%", getGFromPercentage(Number(finalPr)), ranks[i] || "-");
+            aoa.push(row);
         });
 
-        const ws = XLSX.utils.aoa_to_sheet(excelData);
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!merges'] = merges;
+
+        function getHeaderBgForCol(meta) {
+            if (meta.type === "sub" || meta.type === "sub_tot" || (meta.type === "grade" && meta.subIdx !== undefined)) {
+                return subjectThemes[meta.subIdx % subjectThemes.length].hdr;
+            } else if (meta.type === "att" || meta.type === "att_tot") {
+                return "00695C";
+            } else if (meta.type === "pers" || meta.type === "pers_tot") {
+                return "6A1B9A";
+            } else if (meta.type === "final_tot" || meta.type === "final_per" || meta.type === "grade" || meta.type === "rank") {
+                return "B71C1C";
+            }
+            return "1E3799";
+        }
+
+        for (let R = 0; R < aoa.length; R++) {
+            for (let C = 0; C < totalCols; C++) {
+                let cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+                if (!ws[cellRef]) ws[cellRef] = { v: "", t: "s" };
+                let meta = colMeta[C];
+
+                if (R === 0) {
+                    // Row 0: શાળાનું નામ
+                    ws[cellRef].s = {
+                        fill: { fgColor: { rgb: "0C2461" } },
+                        font: { name: "Arial", sz: 15, bold: true, color: { rgb: "FFFFFF" } },
+                        alignment: { horizontal: "center", vertical: "center" },
+                        border: thinBorder
+                    };
+                } else if (R === 1) {
+                    // Row 1: પત્રક C
+                    ws[cellRef].s = {
+                        fill: { fgColor: { rgb: "D32F2F" } },
+                        font: { name: "Arial", sz: 12, bold: true, color: { rgb: "FFFFFF" } },
+                        alignment: { horizontal: "center", vertical: "center" },
+                        border: thinBorder
+                    };
+                } else if (R === 2) {
+                    // Row 2: મુખ્ય હેડર (વિષયનું નામ / રોલ નં / નામ)
+                    let hdrBg = getHeaderBgForCol(meta);
+                    ws[cellRef].s = {
+                        fill: { fgColor: { rgb: hdrBg } },
+                        font: { name: "Arial", sz: 11, bold: true, color: { rgb: "FFFFFF" } },
+                        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                        border: thinBorder
+                    };
+                } else if (R === 3) {
+                    // Row 3: પેટા કોલમ — 90 ડિગ્રી રોટેટ થયેલી
+                    let hdrBg = getHeaderBgForCol(meta);
+                    ws[cellRef].s = {
+                        fill: { fgColor: { rgb: hdrBg } },
+                        font: { name: "Arial", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+                        alignment: { horizontal: "center", vertical: "center", textRotation: 90, wrapText: true },
+                        border: thinBorder
+                    };
+                } else {
+                    // Row 4+: વિદ્યાર્થીઓના ડેટા સેલ
+                    let cellVal = String(ws[cellRef].v || "").trim();
+                    let bg = "FFFFFF";
+                    let fg = "000000";
+                    let isBold = false;
+                    let hAlign = "center";
+
+                    if (meta.type === "base_name") {
+                        bg = R % 2 === 0 ? "F8F9FA" : "FFFFFF";
+                        hAlign = "left";
+                        isBold = true;
+                    } else if (meta.type === "base") {
+                        bg = R % 2 === 0 ? "F8F9FA" : "FFFFFF";
+                        isBold = (C === 0);
+                    } else if (meta.type === "sub") {
+                        bg = subjectThemes[meta.subIdx % subjectThemes.length].cell;
+                    } else if (meta.type === "sub_tot") {
+                        bg = subjectThemes[meta.subIdx % subjectThemes.length].tot;
+                        isBold = true;
+                    } else if (meta.type === "grade") {
+                        let gStyle = getGradeCellStyle(cellVal);
+                        bg = gStyle.bg;
+                        fg = gStyle.fg;
+                        isBold = true;
+                    } else if (meta.type === "att") {
+                        bg = "E0F2F1";
+                    } else if (meta.type === "att_tot") {
+                        bg = "B2DFDB";
+                        isBold = true;
+                    } else if (meta.type === "pers") {
+                        bg = "F3E5F5";
+                    } else if (meta.type === "pers_tot") {
+                        bg = "E1BEE7";
+                        isBold = true;
+                    } else if (meta.type === "final_tot" || meta.type === "final_per") {
+                        bg = "FFF3E0";
+                        fg = "BF360C";
+                        isBold = true;
+                    } else if (meta.type === "rank") {
+                        bg = (cellVal !== "-" && cellVal !== "") ? "FFE082" : "FFF8E1";
+                        isBold = true;
+                    }
+
+                    ws[cellRef].s = {
+                        fill: { fgColor: { rgb: bg } },
+                        font: { name: "Arial", sz: 10, bold: isBold, color: { rgb: fg } },
+                        alignment: { horizontal: hAlign, vertical: "center" },
+                        border: thinBorder
+                    };
+                }
+            }
+        }
+
+        // 90-ડિગ્રી રોટેટ થયેલી પેટા કોલમ માટે યોગ્ય પાતળી પહોળાઈ જેથી A4 પેજ પર આરામથી ફિટ થાય
+        ws['!cols'] = colMeta.map(m => {
+            if (m.type === "base_name") return { wch: 24 };
+            if (m.type === "base") return { wch: 8 };
+            if (m.type === "grade" || m.type === "rank") return { wch: 5 };
+            if (m.type === "final_tot" || m.type === "final_per" || m.type === "att_tot") return { wch: 7.5 };
+            return { wch: 5.5 };
+        });
+
+        // રો ની ઊંચાઈ (Row 3 90-ડિગ્રી ટેક્સ્ટ માટે ઊંચી રાખી છે)
+        ws['!rows'] = aoa.map((_, idx) => {
+            if (idx === 0) return { hpt: 30 }; // શાળાનું નામ
+            if (idx === 1) return { hpt: 24 }; // પત્રક C
+            if (idx === 2) return { hpt: 24 }; // વિષયનું નામ
+            if (idx === 3) return { hpt: 78 }; // 90-ડિગ્રી પેટા કોલમ હેડર (કુલ ગુણ (1200) માટે પૂરતી ઊંચાઈ)
+            return { hpt: 21 };
+        });
+
+        // A4 પેજ પર Fit to Page (1 પેજ પહોળાઈમાં ફિટ) પ્રિન્ટ સેટઅપ
+        ws['!pageSetup'] = {
+            paperSize: 9, // A4 (9)
+            orientation: "landscape",
+            fitToWidth: 1,
+            fitToHeight: 0
+        };
+        ws['!sheetViews'] = [{ showGridLines: true }];
+
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "MarkSheet_Register");
-        XLSX.writeFile(wb, `School_Result_Register_Std_${getSelectedStd()}.xlsx`);
+        wb.Props = { Title: `${schName} - પત્રક C (${stdTitle})` };
+        XLSX.utils.book_append_sheet(wb, ws, "Patrak_C_Register");
+        XLSX.writeFile(wb, `Patrak_C_${getSelectedStd()}.xlsx`);
     }
 
-    // Excel માંથી માર્કસ Import કરવાનું ફંક્શન
     function importFromExcel(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -918,10 +1778,26 @@
 
                 if (rows.length < 2) return alert("Excel ફાઈલ ખાલી છે!");
 
-                const header = rows[0].map(h => String(h || '').trim());
+                // પત્રક C ના નવા 4-રો હેડર અથવા જૂના 1/2-રો હેડરની આપોઆપ ઓળખ
+                let mainHeaderIdx = 0;
+                let subHeaderIdx = 0;
+                let dataStartIdx = 1;
+
+                if (rows[2] && String(rows[2][0] || '').trim() === "રોલ નં" && rows[3]) {
+                    mainHeaderIdx = 2;
+                    subHeaderIdx = 3;
+                    dataStartIdx = 4;
+                } else if (rows[1] && String(rows[1][0] || '').trim() === "રોલ નં") {
+                    mainHeaderIdx = 1;
+                    subHeaderIdx = 1;
+                    dataStartIdx = 2;
+                }
+
+                const mainHeader = (rows[mainHeaderIdx] || []).map(h => String(h || '').trim());
+                const subHeader = (rows[subHeaderIdx] || []).map(h => String(h || '').trim());
                 let updatedCount = 0;
 
-                for (let r = 1; r < rows.length; r++) {
+                for (let r = dataStartIdx; r < rows.length; r++) {
                     const row = rows[r];
                     if (!row || row.length === 0) continue;
 
@@ -938,39 +1814,65 @@
                     if (stuIdx === -1) continue;
 
                     subjectsConfig.forEach((sub, si) => {
-                        const suffixes = ['-ત્રિ', '-સ૧', '-સ્વ૧', '-નવ', '-સ૨', '-સ્વ૨'];
-                        suffixes.forEach((suf, fIdx) => {
-                            let colIdx = header.indexOf(sub.name + suf);
-                            if (colIdx !== -1 && row[colIdx] !== undefined && row[colIdx] !== '') {
-                                let val = Number(row[colIdx]);
-                                if (!isNaN(val)) {
-                                    let maxLimit = sub.maxes[fIdx];
-                                    if (val > maxLimit) val = maxLimit;
-                                    marksData[`m_${stuIdx}_${si}_${fIdx + 1}`] = val;
+                        if (mainHeaderIdx === 2 && subHeaderIdx === 3) {
+                            let subStart = mainHeader.indexOf(sub.name);
+                            if (subStart !== -1) {
+                                for (let fIdx = 0; fIdx < 6; fIdx++) {
+                                    let colIdx = subStart + fIdx;
+                                    if (row[colIdx] !== undefined && row[colIdx] !== '') {
+                                        let val = Number(row[colIdx]);
+                                        if (!isNaN(val)) {
+                                            let maxLimit = sub.maxes[fIdx];
+                                            if (val > maxLimit) val = maxLimit;
+                                            marksData[`m_${stuIdx}_${si}_${fIdx + 1}`] = val;
+                                        }
+                                    }
                                 }
                             }
-                        });
+                        } else {
+                            const suffixes = ['-ત્રિ', '-સ૧', '-સ્વ૧', '-નવ', '-સ૨', '-સ્વ૨'];
+                            suffixes.forEach((suf, fIdx) => {
+                                let colIdx = subHeader.indexOf(sub.name + suf);
+                                if (colIdx !== -1 && row[colIdx] !== undefined && row[colIdx] !== '') {
+                                    let val = Number(row[colIdx]);
+                                    if (!isNaN(val)) {
+                                        let maxLimit = sub.maxes[fIdx];
+                                        if (val > maxLimit) val = maxLimit;
+                                        marksData[`m_${stuIdx}_${si}_${fIdx + 1}`] = val;
+                                    }
+                                }
+                            });
+                        }
                     });
 
-                    let p1Col = header.indexOf("વ્યક્તિત્વ સ૧");
-                    if (p1Col !== -1 && row[p1Col] !== undefined && row[p1Col] !== '') {
-                        let v1 = Number(row[p1Col]);
-                        if (!isNaN(v1)) marksData[`p1_${stuIdx}`] = v1;
+                    if (mainHeaderIdx === 2 && subHeaderIdx === 3) {
+                        let persStart = mainHeader.indexOf("વ્યક્તિત્વ વિકાસ");
+                        if (persStart !== -1) {
+                            if (row[persStart] !== undefined && row[persStart] !== '' && !isNaN(Number(row[persStart]))) {
+                                marksData[`p1_${stuIdx}`] = Number(row[persStart]);
+                            }
+                            if (row[persStart + 1] !== undefined && row[persStart + 1] !== '' && !isNaN(Number(row[persStart + 1]))) {
+                                marksData[`p2_${stuIdx}`] = Number(row[persStart + 1]);
+                            }
+                        }
+                    } else {
+                        let p1Col = subHeader.indexOf("વ્યક્તિત્વ સ૧");
+                        if (p1Col !== -1 && row[p1Col] !== undefined && row[p1Col] !== '' && !isNaN(Number(row[p1Col]))) {
+                            marksData[`p1_${stuIdx}`] = Number(row[p1Col]);
+                        }
+                        let p2Col = subHeader.indexOf("વ્યક્તિત્વ સ૨");
+                        if (p2Col !== -1 && row[p2Col] !== undefined && row[p2Col] !== '' && !isNaN(Number(row[p2Col]))) {
+                            marksData[`p2_${stuIdx}`] = Number(row[p2Col]);
+                        }
                     }
 
-                    let p2Col = header.indexOf("વ્યક્તિત્વ સ૨");
-                    if (p2Col !== -1 && row[p2Col] !== undefined && row[p2Col] !== '') {
-                        let v2 = Number(row[p2Col]);
-                        if (!isNaN(v2)) marksData[`p2_${stuIdx}`] = v2;
-                    }
-
-                    let pDayCol = header.indexOf("હાજર દિવસો");
+                    let pDayCol = subHeader.indexOf("હાજર દિવસો");
                     if (pDayCol !== -1 && row[pDayCol] !== undefined && row[pDayCol] !== '') {
                         let vd = Number(row[pDayCol]);
                         if (!isNaN(vd)) marksData[`pDay_${stuIdx}`] = vd;
                     }
 
-                    let totDaysCol = header.indexOf("કુલ દિવસો");
+                    let totDaysCol = subHeader.indexOf("કુલ દિવસો");
                     if (totDaysCol !== -1 && row[totDaysCol] !== undefined && row[totDaysCol] !== '') {
                         let td = Number(row[totDaysCol]);
                         if (!isNaN(td) && td > 0) {
@@ -1027,6 +1929,7 @@
 
             let backupPayload = {
                 version: "all_standards_v1",
+                schoolStorageKey: baseStorageKey,
                 exportedAt: new Date().toISOString(),
                 pin: savedPin,
                 standards: allStandardsBackup,
@@ -1036,7 +1939,7 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupPayload, null, 2));
             const downloadAnchor = document.createElement('a');
             downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `All_Standards_Backup.json`);
+            downloadAnchor.setAttribute("download", `${baseStorageKey}_All_Standards_Backup.json`);
             document.body.appendChild(downloadAnchor);
             downloadAnchor.click();
             downloadAnchor.remove();
@@ -1115,7 +2018,7 @@
     }
 
     function clearData() { 
-        if(confirm("શું તમે ક્લાઉડ પરનો બધો ડેટા સાફ કરવા માંગો છો?")) { 
+        if(confirm("શું તમે આ શાળાનો ક્લાઉડ પરનો બધો ડેટા સાફ કરવા માંગો છો?")) { 
             db.collection("SchoolData").doc(getActiveStorageKey()).delete().then(() => {
                 localStorage.clear();
                 location.reload(); 
